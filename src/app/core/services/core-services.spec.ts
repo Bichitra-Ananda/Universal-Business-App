@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { provideDatabaseLayer } from '../database/database.providers';
 import { NavigationService } from '../navigation/navigation.service';
 import { ConfirmationDialogService } from './confirmation-dialog.service';
 import { LoadingService } from './loading.service';
@@ -72,6 +73,9 @@ describe('Core services', () => {
   });
 
   it('NavigationService registers, sorts, and unregisters items by section', () => {
+    TestBed.configureTestingModule({
+      providers: [provideDatabaseLayer()],
+    });
     const nav = TestBed.inject(NavigationService);
     nav.registerItem({
       id: 'settings-test',

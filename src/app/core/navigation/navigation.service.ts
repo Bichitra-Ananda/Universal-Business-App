@@ -1,4 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { SessionService } from '../authentication/session.service';
+import { DatabaseService } from '../database/database.service';
 import { NavItem, NavSectionGroup, NavSectionId } from './navigation.model';
 
 const SECTION_LABELS: Record<NavSectionId, string> = {
@@ -9,30 +11,84 @@ const SECTION_LABELS: Record<NavSectionId, string> = {
 
 const SECTION_ORDER: readonly NavSectionId[] = ['workspace', 'modules', 'system'];
 
-const INITIAL_NAV_ITEMS: readonly NavItem[] = [
-  {
-    id: 'foundation-overview',
-    label: 'Shell Overview',
-    route: '/',
-    icon: 'home',
-    section: 'workspace',
-    order: 10,
-  },
-];
-
 /**
  * Registry of application navigation routes displayed in the sidebar.
  *
- * Future phases and business modules (Dashboard, Profile, Settings, Database
- * Management, Billing, Inventory, etc.) register their navigation items here
- * without coupling sidebar templates to specific feature modules.
+ * Combines auth-aware core workspace routes with extensible items registered
+ * by future feature modules.
  */
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
-  private readonly itemsSignal = signal<readonly NavItem[]>(INITIAL_NAV_ITEMS);
+  private readonly sessionService = inject(SessionService);
+  private readonly databaseService = inject(DatabaseService);
+  private readonly customItemsSignal = signal<readonly NavItem[]>([]);
 
-  /** Flat sorted list of registered navigation items. */
-  readonly items = computed(() => [...this.itemsSignal()].sort((a, b) => a.order - b.order));
+  private readonly coreItems = computed<readonly NavItem[]>(() => {
+    const authenticated = this.sessionService.isAuthenticated();
+    const dbReady = this.databaseService.isReady();
+
+    if (!authenticated) {
+      return [
+        {
+          id: 'welcome',
+          label: 'Welcome & DB',
+          route: '/welcome',
+          icon: 'database',
+          section: 'workspace',
+          order: 10,
+        },
+        {
+          id: 'login',
+          label: 'Sign In',
+          route: '/login',
+          icon: 'users',
+          section: 'workspace',
+          order: 20,
+          disabled: !dbReady,
+        },
+        {
+          id: 'register',
+          label: 'Register',
+          route: '/register',
+          icon: 'layers',
+          section: 'workspace',
+          order: 30,
+          disabled: !dbReady,
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'foundation-overview',
+        label: 'Workspace Overview',
+        route: '/overview',
+        icon: 'dashboard',
+        section: 'workspace',
+        order: 10,
+      },
+      {
+        id: 'welcome',
+        label: 'Database Status',
+        route: '/welcome',
+        icon: 'database',
+        section: 'system',
+        order: 80,
+      },
+    ];
+  });
+
+  /** Flat sorted list of active core + registered module navigation items. */
+  readonly items = computed(() => {
+    const merged = new Map<string, NavItem>();
+    for (const item of this.coreItems()) {
+      merged.set(item.id, item);
+    }
+    for (const item of this.customItemsSignal()) {
+      merged.set(item.id, item);
+    }
+    return [...merged.values()].sort((a, b) => a.order - b.order);
+  });
 
   /** Grouped navigation sections in deterministic display order. */
   readonly sections = computed<readonly NavSectionGroup[]>(() => {
@@ -45,19 +101,19 @@ export class NavigationService {
   });
 
   /**
-   * Registers or updates a navigation item by its unique `id`.
+   * Registers or updates a module navigation item by its unique `id`.
    */
   registerItem(item: NavItem): void {
-    this.itemsSignal.update((current) => {
+    this.customItemsSignal.update((current) => {
       const filtered = current.filter((existing) => existing.id !== item.id);
       return [...filtered, item];
     });
   }
 
   /**
-   * Removes a registered navigation item by `id`.
+   * Removes a registered custom navigation item by `id`.
    */
   unregisterItem(id: string): void {
-    this.itemsSignal.update((current) => current.filter((item) => item.id !== id));
+    this.customItemsSignal.update((current) => current.filter((item) => item.id !== id));
   }
 }

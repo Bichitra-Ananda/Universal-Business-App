@@ -1,22 +1,32 @@
-# Security Architecture (Design Specification)
+# Security Architecture
 
-> Status: Planned for implementation across **Phase 4** (Auth & Security), **Phase 7** (Electron hardening), and **Phase 8** (Android hardening).
+> Status: **Phase 4 implemented** for local authentication, Argon2id password hashing, session lifecycle, and route protection. Desktop IPC hardening (Phase 7) and Android native hardening (Phase 8) will build on these controls.
 
-## Core Security Controls
+## Implemented Security Controls
 
-- **Password Hashing**: Passwords will never be stored in plaintext. Authentication will use a modern memory-hard KDF (Argon2id where supported natively/WASM, or vetted PBKDF2/scrypt fallback documented per platform if a constraint arises during dependency verification).
-- **No Hardcoded Secrets**: Secret keys and credentials are never placed in source code or environment files.
-- **No Sensitive Keys in `localStorage`**: Session state and sensitive tokens will not be stored in plaintext `localStorage`.
-- **Input Validation**: Inputs are validated both in Angular Reactive Forms and inside application/backend handlers.
-- **Account Lockout & Audit**: Failed login attempts are recorded in `login_attempts` with lockout thresholds and `audit_logs` entries.
-- **Electron Hardening (Phase 7)**:
-  - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
-  - Minimal `contextBridge` API surface — Angular renderer never accesses SQLite or Node `fs` directly.
+1. **Argon2id Password Hashing (`PasswordHasherService`)**
+   - Uses `hash-wasm` (`argon2id` + `argon2Verify`) with a fresh 16-byte CSPRNG salt (`crypto.getRandomValues`) per password.
+   - Default OWASP interactive parameters: `memorySize = 19456` KiB (19 MiB), `iterations = 2`, `parallelism = 1`, `hashLength = 32` bytes.
+   - Stores standard PHC-encoded strings (`$argon2id$...`) in `users.password_hash`; plaintext passwords are never stored, returned, or logged.
+2. **Dual-Layer Input Validation (`auth-validators.ts` & `AuthService`)**
+   - User ID normalization (trimmed, lowercase, 3–32 chars, `^[a-z0-9][a-z0-9._-]{2,31}$`) and password complexity rules (8+ chars, upper, lower, digit, special character) are enforced in **both** Angular Reactive Forms and `AuthService`.
+3. **Attempt Tracking & Lockout (`AuthService`, `LoginAttemptsRepository`)**
+   - Every sign-in attempt is recorded in `login_attempts`.
+   - 5 consecutive failed attempts lock the local account for 15 minutes (`locked_until`), recorded in `audit_logs`.
+4. **In-Memory Session Management (`SessionService`)**
+   - Active `AuthSession` state is held strictly in memory (Angular signals) — **never** stored in `localStorage` or `sessionStorage`.
+   - Sessions expire after 30 minutes of inactivity or 8 hours absolute lifetime.
+5. **Protected Routes & Redirect Hygiene (`auth.guards.ts`)**
+   - `databaseReadyGuard`, `authGuard`, and `guestOnlyGuard` enforce database initialization and active session state.
+   - Post-login `returnUrl` parameters are validated with `isSafeInternalPath()` to reject open redirects (`//...`, external URLs).
+6. **Electron Hardening (Planned — Phase 7)**
+   - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, minimal typed `contextBridge` API.
 
 ## Local-Device Security Limitations
 
-Because Universal Business App runs offline on user-controlled devices without a remote authorization server:
+Because Universal Business App operates offline on user-controlled hardware without a remote authorization server:
 
-1. **Physical/OS Root Access**: An attacker with administrative/root access to the host OS or unlocked device can inspect local files or process memory while the app is unlocked.
-2. **Database Confidentiality**: Unencrypted SQLite/IndexedDB files protect password hashes via Argon2id, but business data at rest requires OS-level disk encryption (BitLocker on Windows, device encryption on Android) or optional database encryption (SQLCipher) if enabled later.
-3. **Password Recovery**: Without a remote identity provider or user-generated recovery key, a lost password cannot decrypt password-derived keys. No backdoor recovery mechanism will be invented.
+1. **Physical / OS Administrative Access**: An attacker with local OS administrator/root privileges or physical access to an unlocked device can inspect local files or process memory while the application is unlocked.
+2. **Data-at-Rest Confidentiality**: Argon2id protects user credentials against offline cracking, while business records stored in local SQLite/IndexedDB rely on OS full-disk encryption (BitLocker on Windows, Android device encryption) unless optional database-level encryption (SQLCipher) is added later.
+3. **Client-Side Lockout Bypass via File Modification**: On an offline single-user device, a user with direct filesystem access to the database file could replace it from an older backup; OS file permissions and backups mitigate accidental tampering.
+4. **No Password-Recovery Backdoor**: There is intentionally no hidden master key or backdoor recovery mechanism capable of recovering password-derived secrets.

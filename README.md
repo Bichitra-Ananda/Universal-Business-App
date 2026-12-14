@@ -8,10 +8,11 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 3 — Offline Architecture** is complete:
+**Phase 4 — Authentication and Security** is complete:
 
 - Angular 22 standalone application (`universal-business-app`) with responsive UI shell, design tokens, light/dark themes, structured logging, and centralized error handling.
-- Offline-first foundation: `PlatformService`, `ConnectivityService`, `WebCacheService` (`ngsw-config.json` + local SQLite WASM assets), `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables (`users`, `user_profiles`, `app_settings`, `app_metadata`, `database_migrations`, `login_attempts`, `audit_logs`).
+- Offline-first database & caching: `PlatformService`, `ConnectivityService`, `WebCacheService` (`ngsw-config.json` + local SQLite WASM assets), `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables.
+- Local Authentication & Security: `PasswordHasherService` (Argon2id via `hash-wasm`), `AuthService` (registration, login, 5-attempt account lockout, password rotation, audit logging), in-memory `SessionService`, protected route guards (`databaseReadyGuard`, `authGuard`, `guestOnlyGuard`), and Welcome, Registration, and Login screens.
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 

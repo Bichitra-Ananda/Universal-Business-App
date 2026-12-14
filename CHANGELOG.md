@@ -2,6 +2,19 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.4.0] - Phase 4: Authentication and Security
+
+### Added
+
+- Installed `hash-wasm@4.13.0` (MIT, pure ESM + inline WASM) for Argon2id password hashing and constant-time verification.
+- Implemented `PasswordHasherService` (`src/app/core/security/password-hasher.service.ts`) using Argon2id (OWASP interactive defaults: 19 MiB memory, 2 iterations, parallelism 1, 16-byte CSPRNG salt).
+- Implemented shared dual-layer validation (`src/app/core/security/auth-validators.ts`) enforced in both Angular Reactive Forms and `AuthService`.
+- Implemented in-memory `SessionService` (no sensitive tokens or keys in `localStorage`) with idle inactivity (30 min) and absolute lifetime (8 hr) expiration.
+- Implemented `AuthService` with registration, duplicate detection, login verification, `login_attempts` tracking, 5-attempt / 15-minute account lockout policy, password change rotation, logout, and `audit_logs` recording.
+- Implemented route guards (`databaseReadyGuard`, `authGuard`, `guestOnlyGuard`) and safe internal `returnUrl` validation.
+- Built Welcome (`/welcome`), Registration (`/register`), and Login (`/login`) screens, wired auth-aware sidebar navigation, and added active user badge + logout button to `HeaderComponent`.
+- Added unit, integration, and page tests in `security-and-validators.spec.ts`, `auth-integration.spec.ts`, and `auth-pages.spec.ts`.
+
 ## [0.3.0] - Phase 3: Offline Architecture
 
 ### Added

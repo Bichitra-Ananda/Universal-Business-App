@@ -1,3 +1,7 @@
+export * from './authentication/auth.guards';
+export * from './authentication/auth.model';
+export * from './authentication/auth.service';
+export * from './authentication/session.service';
 export * from './database/crypto-hash.util';
 export * from './database/database-adapter.interface';
 export * from './database/database.model';
@@ -25,6 +29,8 @@ export * from './offline/connectivity.service';
 export * from './offline/web-cache.service';
 export * from './platform/platform.model';
 export * from './platform/platform.service';
+export * from './security/auth-validators';
+export * from './security/password-hasher.service';
 export * from './services/confirmation-dialog.service';
 export * from './services/loading.service';
 export * from './services/notification.service';

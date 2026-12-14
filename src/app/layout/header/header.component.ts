@@ -1,7 +1,11 @@
 import { Component, computed, inject, output } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '@core/authentication/auth.service';
+import { SessionService } from '@core/authentication/session.service';
 import { DatabaseService } from '@core/database/database.service';
 import { ConnectivityService } from '@core/offline/connectivity.service';
 import { LoadingService } from '@core/services/loading.service';
+import { NotificationService } from '@core/services/notification.service';
 import { ThemeService } from '@core/services/theme.service';
 import { environment } from '@env/environment';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -10,7 +14,7 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
 
 /**
  * Persistent top application bar displaying navigation toggle, live offline/online
- * indicator, database status badge, global loading indicator, and theme switcher.
+ * indicator, database status badge, active user badge, logout action, and theme switcher.
  */
 @Component({
   selector: 'uba-header',
@@ -47,6 +51,13 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
           <uba-loading-indicator mode="inline" size="sm" label="Working..." />
         }
 
+        @if (sessionService.session(); as activeSession) {
+          <span class="uba-badge uba-badge--primary">
+            {{ activeSession.displayName }}
+          </span>
+          <uba-button variant="outline" size="sm" (clicked)="logout()"> Logout </uba-button>
+        }
+
         <uba-button
           variant="outline"
           size="sm"
@@ -62,10 +73,15 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {
+  private readonly authService = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
+  private readonly router = inject(Router);
+
   protected readonly themeService = inject(ThemeService);
   protected readonly loadingService = inject(LoadingService);
   protected readonly connectivity = inject(ConnectivityService);
   protected readonly databaseService = inject(DatabaseService);
+  protected readonly sessionService = inject(SessionService);
   protected readonly appName = environment.appName;
 
   protected readonly dbBadgeClass = computed(() => {
@@ -82,4 +98,10 @@ export class HeaderComponent {
   });
 
   readonly menuClicked = output<void>();
+
+  protected async logout(): Promise<void> {
+    await this.authService.logout();
+    this.notifications.info('You have been signed out.');
+    await this.router.navigate(['/login']);
+  }
 }

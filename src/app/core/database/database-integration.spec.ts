@@ -198,4 +198,36 @@ describe('Offline SQLite Database & Repositories Integration', () => {
     const survivingProfile = await usersRepo.getProfileByUserPk('usr-upgrade');
     expect(survivingProfile?.display_name).toBe('Upgrade Owner');
   });
+
+  it('autoSetupDatabase creates once on first run and reopens the exact same database after close without creating a duplicate', async () => {
+    const firstReport = await dbService.autoSetupDatabase('auto_lifecycle_db');
+    expect(firstReport).toBeTruthy();
+    expect(dbService.startupOutcome()).toBe('created_new');
+    expect(firstReport?.databaseUuid).toBeTruthy();
+
+    await settingsRepo.setValue('persisted_flag', 'stay_intact');
+    await usersRepo.createUserWithProfile({
+      id: 'usr-auto',
+      profileId: 'prf-auto',
+      userId: 'reopen_owner',
+      passwordHash: '$argon2id$placeholder',
+      passwordAlgo: 'argon2id',
+      displayName: 'Reopen Owner',
+    });
+
+    await dbService.closeDatabase();
+
+    // Re-create TestBed against the same persisted binary snapshot (simulating full app close + reopen)
+    const persistedSnapshot = await store.load('auto_lifecycle_db');
+    setupTestBed(false);
+    await store.save('auto_lifecycle_db', persistedSnapshot!);
+
+    const secondReport = await dbService.autoSetupDatabase('auto_lifecycle_db');
+    expect(secondReport).toBeTruthy();
+    expect(dbService.startupOutcome()).toBe('opened_existing');
+    expect(secondReport?.databaseUuid).toBe(firstReport?.databaseUuid);
+    await expect(settingsRepo.getValue('persisted_flag')).resolves.toBe('stay_intact');
+    const restoredUser = await usersRepo.findByUserId('reopen_owner');
+    expect(restoredUser?.id).toBe('usr-auto');
+  });
 });

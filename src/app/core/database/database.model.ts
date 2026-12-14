@@ -14,6 +14,11 @@ export type SqlParams = readonly SqlParamValue[] | Readonly<Record<string, SqlPa
 export type DatabaseStatus = 'uninitialized' | 'closed' | 'opening' | 'ready' | 'error';
 
 /**
+ * Outcome of automatic database initialization on application startup.
+ */
+export type DatabaseStartupOutcome = 'created_new' | 'opened_existing' | 'error' | null;
+
+/**
  * Options passed when opening or creating a local database instance.
  */
 export interface DatabaseOpenOptions {
@@ -37,6 +42,7 @@ export interface SqlExecuteResult {
 export interface DatabaseHealthReport {
   readonly status: DatabaseStatus;
   readonly databaseName: string;
+  readonly databaseUuid: string | null;
   readonly adapterName: string;
   readonly location: string;
   readonly schemaVersion: number;

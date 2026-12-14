@@ -63,6 +63,7 @@ export class ElectronSqliteManager {
     try {
       mkdirSync(this.databasesDir, { recursive: true });
       const db = new DatabaseSync(filePath);
+      db.exec('PRAGMA busy_timeout = 5000;');
       db.exec('PRAGMA foreign_keys = ON;');
 
       this.db = db;
@@ -80,6 +81,11 @@ export class ElectronSqliteManager {
   close(): void {
     if (!this.db) {
       return;
+    }
+    try {
+      this.db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+    } catch {
+      // Ignore if journal mode is not WAL
     }
     this.db.close();
     this.db = null;

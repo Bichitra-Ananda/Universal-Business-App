@@ -11,7 +11,7 @@ import { SelectComponent, SelectOption } from '@shared/components/select/select.
 import { StateMessageComponent } from '@shared/components/state-message/state-message.component';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
-import { ExpenseRecord, PaymentMethod } from '../models/expense.model';
+import { ExpenseCategory, ExpenseRecord, PaymentMethod } from '../models/expense.model';
 import { ExpensesService } from '../services/expenses.service';
 import { expenseIsoDateValidator, positiveAmountValidator } from '../validators/expense.validators';
 
@@ -59,7 +59,7 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
           {{ exporting() ? 'Exporting...' : 'Export CSV' }}
         </uba-button>
         <uba-button variant="secondary" size="sm" (clicked)="openCategoryDialog()">
-          New Category
+          Manage Categories
         </uba-button>
         <uba-button variant="primary" size="sm" (clicked)="openCreateDialog()">
           Add Expense
@@ -287,27 +287,64 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
 
       <uba-dialog
         [open]="categoryDialogOpen()"
-        title="New Expense Category"
+        [title]="editingCategoryId() ? 'Edit Expense Category' : 'Manage Expense Categories'"
         (closed)="closeCategoryDialog()"
       >
         <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()" class="uba-expenses__form">
-          <uba-input
-            formControlName="name"
-            label="Category Name"
-            placeholder="e.g., Marketing & Ads"
-            [required]="true"
-            [errorMessage]="categoryNameError()"
-          />
-          <uba-select formControlName="colorHex" label="Badge Color" [options]="colorOptions" />
+          <div class="uba-expenses__form-row">
+            <uba-input
+              formControlName="name"
+              label="Category Name"
+              placeholder="e.g., Marketing & Ads"
+              [required]="true"
+              [errorMessage]="categoryNameError()"
+            />
+            <uba-select formControlName="colorHex" label="Badge Color" [options]="colorOptions" />
+          </div>
           <div class="uba-expenses__dialog-actions">
+            @if (editingCategoryId()) {
+              <uba-button variant="ghost" type="button" (clicked)="cancelCategoryEdit()">
+                Cancel Edit
+              </uba-button>
+            }
             <uba-button variant="secondary" type="button" (clicked)="closeCategoryDialog()">
-              Cancel
+              Close
             </uba-button>
             <uba-button variant="primary" type="submit" [disabled]="savingCategory()">
-              {{ savingCategory() ? 'Saving...' : 'Create Category' }}
+              {{
+                savingCategory()
+                  ? 'Saving...'
+                  : editingCategoryId()
+                    ? 'Update Category'
+                    : 'Add Category'
+              }}
             </uba-button>
           </div>
         </form>
+
+        <div class="uba-expenses__cat-manage-list" aria-label="Existing expense categories">
+          @for (cat of expensesService.categories(); track cat.id) {
+            <div class="uba-expenses__cat-manage-row">
+              <span class="uba-expenses__cat-pill">
+                <span class="uba-expenses__dot" [style.background-color]="cat.colorHex"></span>
+                {{ cat.name }}
+              </span>
+              <div class="uba-expenses__row-actions">
+                <uba-button variant="ghost" size="sm" (clicked)="startEditCategory(cat)">
+                  Edit
+                </uba-button>
+                <uba-button
+                  variant="danger"
+                  size="sm"
+                  [disabled]="expensesService.categories().length <= 1"
+                  (clicked)="confirmDeleteCategory(cat)"
+                >
+                  Delete
+                </uba-button>
+              </div>
+            </div>
+          }
+        </div>
       </uba-dialog>
     </uba-page-layout>
   `,
@@ -323,6 +360,7 @@ export class ExpensesPage implements OnInit {
   readonly dialogOpen = signal(false);
   readonly categoryDialogOpen = signal(false);
   readonly editingId = signal<string | null>(null);
+  readonly editingCategoryId = signal<string | null>(null);
   readonly saving = signal(false);
   readonly savingCategory = signal(false);
   readonly exporting = signal(false);
@@ -464,15 +502,29 @@ export class ExpensesPage implements OnInit {
   }
 
   openCategoryDialog(): void {
-    this.categoryForm.reset({
-      name: '',
-      colorHex: '#2563eb',
-    });
+    this.cancelCategoryEdit();
     this.categoryDialogOpen.set(true);
   }
 
   closeCategoryDialog(): void {
+    this.cancelCategoryEdit();
     this.categoryDialogOpen.set(false);
+  }
+
+  startEditCategory(category: ExpenseCategory): void {
+    this.editingCategoryId.set(category.id);
+    this.categoryForm.reset({
+      name: category.name,
+      colorHex: category.colorHex,
+    });
+  }
+
+  cancelCategoryEdit(): void {
+    this.editingCategoryId.set(null);
+    this.categoryForm.reset({
+      name: '',
+      colorHex: '#2563eb',
+    });
   }
 
   async saveExpense(): Promise<void> {
@@ -521,14 +573,45 @@ export class ExpensesPage implements OnInit {
     this.savingCategory.set(true);
     try {
       const { name, colorHex } = this.categoryForm.getRawValue();
-      await this.expensesService.createCategory(name, colorHex);
-      this.notifications.success(`Category "${name.trim()}" created.`);
-      this.categoryDialogOpen.set(false);
+      const targetId = this.editingCategoryId();
+      if (targetId) {
+        await this.expensesService.updateCategory(targetId, name, colorHex);
+        this.notifications.success(`Category "${name.trim()}" updated.`);
+        this.cancelCategoryEdit();
+      } else {
+        await this.expensesService.createCategory(name, colorHex);
+        this.notifications.success(`Category "${name.trim()}" created.`);
+        this.cancelCategoryEdit();
+      }
     } catch (error) {
-      const msg = error instanceof AppError ? error.message : 'Unable to create category.';
+      const msg = error instanceof AppError ? error.message : 'Unable to save category.';
       this.notifications.error(msg);
     } finally {
       this.savingCategory.set(false);
+    }
+  }
+
+  async confirmDeleteCategory(category: ExpenseCategory): Promise<void> {
+    const accepted = await this.confirmDialog.confirm({
+      title: 'Delete category?',
+      message: `Remove category "${category.name}" permanently?`,
+      confirmLabel: 'Delete',
+      cancelLabel: 'Cancel',
+      tone: 'danger',
+    });
+    if (!accepted) {
+      return;
+    }
+
+    try {
+      await this.expensesService.deleteCategory(category.id);
+      if (this.editingCategoryId() === category.id) {
+        this.cancelCategoryEdit();
+      }
+      this.notifications.info(`Deleted category "${category.name}".`);
+    } catch (error) {
+      const msg = error instanceof AppError ? error.message : 'Unable to delete category.';
+      this.notifications.error(msg);
     }
   }
 

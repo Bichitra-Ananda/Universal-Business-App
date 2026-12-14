@@ -99,7 +99,7 @@ Foreign keys (`PRAGMA foreign_keys = ON`) are enforced on every platform connect
 
 ## 5. User Screens & Feature Guide
 
-1. **Welcome (`/welcome`)**: Create a new local database or open an existing one; inspect DB status and app version.
+1. **Welcome (`/welcome`)**: Automatically sets up the local database on first launch or reopens the existing database on close/restart without creating duplicates; displays Database UUID, schema version, and account access actions.
 2. **Registration & Login (`/register`, `/login`)**: Create local accounts, sign in offline, view password-strength feedback and lockout protection.
 3. **Dashboard (`/dashboard`)**: Live KPI cards for Signed-In User, Local Database health, Connectivity & Cache state, Formatted Date, **Open To-Dos**, **This Month Expenses**, registered Business Modules, and recent `audit_logs`.
 4. **To-Do Manager (`/todos`)**:
@@ -110,9 +110,9 @@ Foreign keys (`PRAGMA foreign_keys = ON`) are enforced on every platform connect
 5. **Expenses Manager (`/expenses`)**:
    - Track All-Time Spend, This Month Spend, Filtered Total, and Transaction Count formatted with your active currency preference (`ubaCurrency`).
    - Filter by keyword (title, vendor, category), category, payment method, and month (`YYYY-MM`).
-   - Automatic default categories seeded per account (`Office Supplies`, `Utilities & Internet`, `Travel & Fuel`, `Meals & Hospitality`, `Software & Tools`, `Inventory & Stock`, `Maintenance`, `Other`) plus custom category creation with badge colors.
+   - Full CRUD on both expenses and categories (`Office Supplies`, `Utilities & Internet`, `Travel & Fuel`, `Meals & Hospitality`, `Software & Tools`, `Inventory & Stock`, `Maintenance`, `Other` seeded by default; add, rename, recolor, and delete unused categories).
    - Live Category Breakdown progress bars and RFC 4180 CSV export.
-6. **Profile, Settings & Database Management (`/profile`, `/settings`, `/database-management`)**: Edit user/business details, rotate password, toggle light/dark themes, set date/currency preferences, verify SQLite integrity, create/restore backups, and export/import `.sqlite` files.
+6. **Profile, Settings & Database Management (`/profile`, `/settings`, `/database-management`)**: Edit user/business details, rotate password, toggle light/dark themes, set date/currency preferences, inspect Database UUID, verify SQLite integrity, create/restore backups, and export/import `.sqlite` files.
 
 ---
 

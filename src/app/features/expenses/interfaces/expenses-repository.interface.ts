@@ -43,6 +43,13 @@ export interface ExpensesRepositoryContract {
     defaults: readonly { readonly id: string; readonly name: string; readonly colorHex: string }[],
   ): Promise<readonly ExpenseCategory[]>;
   createCategory(record: PersistCategoryRecord): Promise<ExpenseCategory>;
+  updateCategory(
+    id: string,
+    ownerUserId: string,
+    patch: { readonly name: string; readonly colorHex: string },
+  ): Promise<ExpenseCategory | null>;
+  deleteCategory(id: string, ownerUserId: string): Promise<boolean>;
+  countExpensesByCategory(categoryId: string, ownerUserId: string): Promise<number>;
   findCategoryById(id: string, ownerUserId: string): Promise<ExpenseCategory | null>;
   listByOwner(ownerUserId: string): Promise<readonly ExpenseRecord[]>;
   findById(id: string, ownerUserId: string): Promise<ExpenseRecord | null>;

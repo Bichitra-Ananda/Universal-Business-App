@@ -78,6 +78,10 @@ import { FileSizePipe } from '@shared/pipes/file-size.pipe';
 
           <dl class="uba-db__metrics">
             <div>
+              <dt>Database UUID</dt>
+              <dd>{{ report.databaseUuid || '—' }}</dd>
+            </div>
+            <div>
               <dt>Location</dt>
               <dd>{{ report.location }}</dd>
             </div>

@@ -95,6 +95,41 @@ export class ExpensesRepository extends BaseRepository implements ExpensesReposi
     return created;
   }
 
+  async updateCategory(
+    id: string,
+    ownerUserId: string,
+    patch: { readonly name: string; readonly colorHex: string },
+  ): Promise<ExpenseCategory | null> {
+    const result = await this.execute(
+      `UPDATE expense_categories
+       SET name = ?, color_hex = ?
+       WHERE id = ? AND owner_user_id = ?;`,
+      [patch.name, patch.colorHex, id, ownerUserId],
+    );
+    if (result.changes === 0) {
+      return null;
+    }
+    return this.findCategoryById(id, ownerUserId);
+  }
+
+  async deleteCategory(id: string, ownerUserId: string): Promise<boolean> {
+    const result = await this.execute(
+      `DELETE FROM expense_categories WHERE id = ? AND owner_user_id = ?;`,
+      [id, ownerUserId],
+    );
+    return result.changes > 0;
+  }
+
+  async countExpensesByCategory(categoryId: string, ownerUserId: string): Promise<number> {
+    const row = await this.queryOne<{ readonly total: number }>(
+      `SELECT COUNT(*) AS total
+       FROM expenses
+       WHERE category_id = ? AND owner_user_id = ?;`,
+      [categoryId, ownerUserId],
+    );
+    return Number(row?.total ?? 0);
+  }
+
   async findCategoryById(id: string, ownerUserId: string): Promise<ExpenseCategory | null> {
     const row = await this.queryOne<CategoryRow>(
       `SELECT id, owner_user_id, name, color_hex, is_default, created_at

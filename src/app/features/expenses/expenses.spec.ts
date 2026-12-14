@@ -133,9 +133,26 @@ describe('Expenses Manager Module', () => {
     await expensesService.deleteExpense(itemB.id);
     expect(expensesService.expenses().length).toBe(1);
 
-    const logs = await auditRepo.listRecent(15);
+    // Category Full CRUD: Update name/color, block delete while used, delete after expenses cleared
+    const renamedCat = await expensesService.updateCategory(
+      customCat.id,
+      'Shipping & Freight',
+      '#7c3aed',
+    );
+    expect(renamedCat.name).toBe('Shipping & Freight');
+    expect(expensesService.expenses()[0].categoryName).toBe('Shipping & Freight');
+
+    await expect(expensesService.deleteCategory(customCat.id)).rejects.toThrow(/still use it/);
+
+    await expensesService.deleteExpense(itemA.id);
+    expect(await expensesService.deleteCategory(customCat.id)).toBe(true);
+    expect(expensesService.categories().some((c) => c.id === customCat.id)).toBe(false);
+
+    const logs = await auditRepo.listRecent(20);
     const actions = logs.map((l) => l.action);
     expect(actions).toContain('EXPENSE_CATEGORY_CREATED');
+    expect(actions).toContain('EXPENSE_CATEGORY_UPDATED');
+    expect(actions).toContain('EXPENSE_CATEGORY_DELETED');
     expect(actions).toContain('EXPENSE_CREATED');
     expect(actions).toContain('EXPENSE_UPDATED');
     expect(actions).toContain('EXPENSES_EXPORTED_CSV');

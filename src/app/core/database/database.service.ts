@@ -9,6 +9,7 @@ import {
   DEFAULT_DATABASE_NAME,
   DatabaseBackupEnvelope,
   DatabaseHealthReport,
+  DatabaseStartupOutcome,
   DatabaseStatus,
 } from './database.model';
 import { MigrationRunnerService } from './migrations/migration-runner.service';
@@ -33,9 +34,11 @@ export class DatabaseService {
   private readonly logger = inject(LoggerService);
 
   private activeName = DEFAULT_DATABASE_NAME;
+  private autoSetupInFlight: Promise<DatabaseHealthReport | null> | null = null;
 
   private readonly statusSignal = signal<DatabaseStatus>('uninitialized');
   private readonly databaseExistsSignal = signal<boolean>(false);
+  private readonly startupOutcomeSignal = signal<DatabaseStartupOutcome>(null);
   private readonly healthReportSignal = signal<DatabaseHealthReport | null>(null);
   private readonly lastErrorSignal = signal<string | null>(null);
 
@@ -48,11 +51,99 @@ export class DatabaseService {
   /** Whether a persisted database already exists in local storage. */
   readonly databaseExists = this.databaseExistsSignal.asReadonly();
 
+  /** Outcome of automatic startup setup (`created_new`, `opened_existing`, or `error`). */
+  readonly startupOutcome = this.startupOutcomeSignal.asReadonly();
+
   /** Latest validated database health and integrity snapshot. */
   readonly healthReport = this.healthReportSignal.asReadonly();
 
   /** Latest database error message, or `null` when healthy. */
   readonly lastError = this.lastErrorSignal.asReadonly();
+
+  /**
+   * Idempotent application startup setup.
+   *
+   * Guarantees:
+   * - If the local database already exists (reopened after app close or refresh),
+   *   opens the exact existing database (`createIfMissing: false`) and applies only
+   *   pending forward migrations — never creating or overwriting a new database.
+   * - If no database exists yet (clean first install), creates and initializes the
+   *   single canonical local database once.
+   * - Concurrent calls share a single in-flight promise so setup never races.
+   */
+  async autoSetupDatabase(
+    databaseName = DEFAULT_DATABASE_NAME,
+  ): Promise<DatabaseHealthReport | null> {
+    if (this.adapter.isOpen() && this.isReady() && this.activeName === databaseName) {
+      return this.healthReportSignal();
+    }
+
+    if (this.autoSetupInFlight) {
+      return this.autoSetupInFlight;
+    }
+
+    this.autoSetupInFlight = (async (): Promise<DatabaseHealthReport | null> => {
+      try {
+        const exists = await this.checkDatabaseExists(databaseName);
+        if (exists) {
+          const report = await this.openDatabase(databaseName);
+          this.startupOutcomeSignal.set('opened_existing');
+          await this.auditRepo.record({
+            action: 'DATABASE_OPENED_EXISTING',
+            entityType: 'database',
+            entityId: databaseName,
+            details: {
+              databaseUuid: report.databaseUuid,
+              schemaVersion: report.schemaVersion,
+            },
+          });
+          this.logger.info('DatabaseService', 'Reopened existing local database on startup', {
+            databaseName,
+            databaseUuid: report.databaseUuid,
+            schemaVersion: report.schemaVersion,
+          });
+          return report;
+        }
+
+        const report = await this.createDatabase(databaseName);
+        this.startupOutcomeSignal.set('created_new');
+        await this.auditRepo.record({
+          action: 'DATABASE_CREATED_NEW',
+          entityType: 'database',
+          entityId: databaseName,
+          details: {
+            databaseUuid: report.databaseUuid,
+            schemaVersion: report.schemaVersion,
+          },
+        });
+        this.logger.info('DatabaseService', 'Auto-created initial local database on first launch', {
+          databaseName,
+          databaseUuid: report.databaseUuid,
+          schemaVersion: report.schemaVersion,
+        });
+        return report;
+      } catch (error) {
+        this.startupOutcomeSignal.set('error');
+        const message =
+          error instanceof AppError
+            ? error.userMessage
+            : error instanceof Error
+              ? error.message
+              : 'Automatic local database setup failed.';
+        this.statusSignal.set('error');
+        this.lastErrorSignal.set(message);
+        this.logger.error('DatabaseService', 'Automatic database setup failed', {
+          databaseName,
+          message,
+        });
+        return null;
+      } finally {
+        this.autoSetupInFlight = null;
+      }
+    })();
+
+    return this.autoSetupInFlight;
+  }
 
   /**
    * Probes whether the default (or named) database already exists in local storage
@@ -115,10 +206,19 @@ export class DatabaseService {
     const { integrityOk, integrityMessage, foreignKeysOk } = await this.checkIntegrity();
     const migrationStatus = await this.migrationRunner.getAppliedStatus(this.adapter);
     const sizeBytes = await this.adapter.getSizeBytes();
+    let databaseUuid: string | null = null;
+    if (coreTablesPresent) {
+      try {
+        databaseUuid = await this.metadataRepo.getValue('database_uuid');
+      } catch {
+        databaseUuid = null;
+      }
+    }
 
     const report: DatabaseHealthReport = {
       status: coreTablesPresent && integrityOk && foreignKeysOk ? 'ready' : 'error',
       databaseName: this.activeName,
+      databaseUuid,
       adapterName: this.adapter.adapterName,
       location: this.adapter.locationLabel,
       schemaVersion: migrationStatus.schemaVersion,

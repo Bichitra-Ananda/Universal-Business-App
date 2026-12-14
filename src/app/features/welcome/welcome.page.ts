@@ -55,7 +55,17 @@ import { IconComponent } from '@shared/components/icon/icon.component';
             <div>
               <h3 class="uba-card__title">Local Database</h3>
               <p class="uba-card__subtitle">
-                @if (databaseService.databaseExists()) {
+                @if (
+                  databaseService.isReady() &&
+                  databaseService.startupOutcome() === 'opened_existing'
+                ) {
+                  Existing local database reopened automatically — all saved data preserved (no new
+                  database was created).
+                } @else if (
+                  databaseService.isReady() && databaseService.startupOutcome() === 'created_new'
+                ) {
+                  Initial local database was set up automatically for offline storage.
+                } @else if (databaseService.databaseExists()) {
                   An existing local database was detected on this device.
                 } @else {
                   No local database was found yet. Create one to get started offline.
@@ -69,7 +79,11 @@ import { IconComponent } from '@shared/components/icon/icon.component';
             <uba-button
               variant="primary"
               [loading]="busyAction() === 'create'"
-              [disabled]="busyAction() !== null || databaseService.databaseExists()"
+              [disabled]="
+                busyAction() !== null ||
+                databaseService.databaseExists() ||
+                databaseService.isReady()
+              "
               (clicked)="createDatabase()"
             >
               Create Database
@@ -78,7 +92,11 @@ import { IconComponent } from '@shared/components/icon/icon.component';
             <uba-button
               variant="secondary"
               [loading]="busyAction() === 'open'"
-              [disabled]="busyAction() !== null || !databaseService.databaseExists()"
+              [disabled]="
+                busyAction() !== null ||
+                !databaseService.databaseExists() ||
+                databaseService.isReady()
+              "
               (clicked)="openDatabase()"
             >
               Open Database
@@ -102,6 +120,10 @@ import { IconComponent } from '@shared/components/icon/icon.component';
               <div>
                 <dt>Schema Version</dt>
                 <dd>v{{ report.schemaVersion }}</dd>
+              </div>
+              <div>
+                <dt>Database ID</dt>
+                <dd>{{ report.databaseUuid || '—' }}</dd>
               </div>
               <div>
                 <dt>Registered Accounts</dt>

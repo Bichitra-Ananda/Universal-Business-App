@@ -411,6 +411,99 @@ export class ExpensesService {
   }
 
   /**
+   * Renames or recolors an existing expense category owned by the active user.
+   */
+  async updateCategory(id: string, name: string, colorHex: string): Promise<ExpenseCategory> {
+    const ownerUserId = this.requireOwnerId();
+    const existing = await this.repo.findCategoryById(id, ownerUserId);
+    if (!existing) {
+      throw new AppError('VALIDATION_ERROR', 'Expense category was not found.');
+    }
+
+    const validation = validateCategoryName(name, colorHex);
+    if (!validation.valid || !validation.normalized) {
+      throw new AppError('VALIDATION_ERROR', validation.error ?? 'Invalid category details.');
+    }
+
+    const duplicate = this.categoriesSignal().some(
+      (cat) =>
+        cat.id !== id && cat.name.toLowerCase() === validation.normalized!.name.toLowerCase(),
+    );
+    if (duplicate) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        `Category "${validation.normalized.name}" already exists.`,
+      );
+    }
+
+    const updated = await this.repo.updateCategory(id, ownerUserId, {
+      name: validation.normalized.name,
+      colorHex: validation.normalized.colorHex,
+    });
+    if (!updated) {
+      throw new AppError('DATABASE_ERROR', 'Unable to update expense category.');
+    }
+
+    const [categories, expenses] = await Promise.all([
+      this.repo.listCategories(ownerUserId),
+      this.repo.listByOwner(ownerUserId),
+    ]);
+    this.categoriesSignal.set(categories);
+    this.expensesSignal.set(expenses);
+
+    await this.auditRepo.record({
+      actorUserId: ownerUserId,
+      action: 'EXPENSE_CATEGORY_UPDATED',
+      entityType: 'expense_category',
+      entityId: updated.id,
+      details: { name: updated.name, colorHex: updated.colorHex },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Deletes an unused expense category owned by the signed-in user.
+   * Rejects deletion if expenses reference the category or if it is the last remaining category.
+   */
+  async deleteCategory(id: string): Promise<boolean> {
+    const ownerUserId = this.requireOwnerId();
+    const existing = await this.repo.findCategoryById(id, ownerUserId);
+    if (!existing) {
+      return false;
+    }
+
+    if (this.categoriesSignal().length <= 1) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        'At least one expense category must remain available.',
+      );
+    }
+
+    const usageCount = await this.repo.countExpensesByCategory(id, ownerUserId);
+    if (usageCount > 0) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        `Cannot delete "${existing.name}" because ${usageCount} expense(s) still use it. Reassign or delete those expenses first.`,
+      );
+    }
+
+    const deleted = await this.repo.deleteCategory(id, ownerUserId);
+    if (deleted) {
+      this.categoriesSignal.set(await this.repo.listCategories(ownerUserId));
+      await this.auditRepo.record({
+        actorUserId: ownerUserId,
+        action: 'EXPENSE_CATEGORY_DELETED',
+        entityType: 'expense_category',
+        entityId: id,
+        details: { name: existing.name },
+      });
+    }
+
+    return deleted;
+  }
+
+  /**
    * Exports the currently filtered expenses list as an RFC 4180 CSV file
    * (with formula-injection neutralization) using `FileTransferService`.
    */

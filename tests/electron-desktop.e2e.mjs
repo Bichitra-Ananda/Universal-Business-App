@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { _electron as electron } from 'playwright-core';
@@ -57,12 +57,23 @@ async function main() {
     const hasNodeRequire = await page.evaluate(() => typeof window.require !== 'undefined');
     assert.equal(hasNodeRequire, false, 'nodeIntegration must remain disabled in renderer');
 
-    console.log('2. Creating native SQLite database via IPC');
-    await page.getByRole('button', { name: 'Create Database' }).click();
+    console.log('2. Verifying automatic first-run native SQLite setup via IPC');
     await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    await page
+      .getByText('Initial local database was set up automatically')
+      .waitFor({ timeout: 10000 });
+    const initialDbUuid = (
+      await page
+        .locator('.uba-welcome__details div', { hasText: 'Database ID' })
+        .locator('dd')
+        .textContent()
+    )?.trim();
+    assert.ok(initialDbUuid && initialDbUuid !== '—', 'Initial Database UUID must be present');
 
     const expectedDbFile = join(dataDir, 'databases', 'universal_business_app.sqlite');
     assert.equal(existsSync(expectedDbFile), true, 'Native SQLite file must exist on Windows disk');
+    const filesOnFirstRun = readdirSync(join(dataDir, 'databases'));
+    assert.equal(filesOnFirstRun.length, 1, 'Exactly one SQLite database file must be created');
 
     console.log('3. Registering desktop user and signing in');
     await page.getByRole('button', { name: 'Register Account' }).click();
@@ -79,7 +90,28 @@ async function main() {
     await page.waitForURL('**/dashboard');
     await page.getByText('win_owner').first().waitFor();
 
-    console.log('4. Updating Settings (Dark Theme + EUR) and verifying integrity');
+    console.log(
+      '4. Creating To-Do & Expense items, updating Settings (Dark + EUR), and verifying integrity',
+    );
+    await page.getByRole('link', { name: 'To-Do Manager' }).click();
+    await page.waitForURL('**/todos');
+    await page.getByRole('button', { name: 'New Task' }).click();
+    await page
+      .locator('input[placeholder="e.g. Review monthly supplier invoices"]')
+      .fill('Desktop Quarterly Backup');
+    await page.getByRole('dialog').getByRole('button', { name: 'Create Task' }).click();
+    await page.getByText('Desktop Quarterly Backup').waitFor({ timeout: 5000 });
+
+    await page.getByRole('link', { name: 'Expenses Manager' }).click();
+    await page.waitForURL('**/expenses');
+    await page.getByRole('button', { name: 'Add Expense' }).first().click();
+    await page
+      .locator('input[placeholder="e.g., Printer toner cartridge"]')
+      .fill('Server Rack UPS');
+    await page.locator('input[placeholder="0.00"]').fill('240.00');
+    await page.locator('.uba-dialog').getByRole('button', { name: 'Add Expense' }).click();
+    await page.getByText('Server Rack UPS').waitFor({ timeout: 5000 });
+
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.waitForURL('**/settings');
     await page.getByLabel('Theme', { exact: true }).selectOption('dark');
@@ -94,7 +126,9 @@ async function main() {
     await page.getByRole('button', { name: 'Verify Integrity' }).click();
     await page.getByText('Integrity OK').waitFor({ timeout: 10000 });
 
-    console.log('5. Closing and restarting Electron Desktop app to verify persistence');
+    console.log(
+      '5. Closing and restarting Electron to verify existing DB reopens without creating a new DB',
+    );
     await app.close();
     app = null;
 
@@ -108,8 +142,30 @@ async function main() {
     });
 
     await page.waitForSelector('uba-welcome-page');
-    await page.getByRole('button', { name: 'Open Database' }).click();
     await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    await page
+      .getByText('Existing local database reopened automatically')
+      .waitFor({ timeout: 10000 });
+    const reopenedDbUuid = (
+      await page
+        .locator('.uba-welcome__details div', { hasText: 'Database ID' })
+        .locator('dd')
+        .textContent()
+    )?.trim();
+    assert.equal(
+      reopenedDbUuid,
+      initialDbUuid,
+      'Desktop restart must reopen the exact same SQLite database UUID',
+    );
+    const filesAfterReopen = readdirSync(join(dataDir, 'databases')).filter((f) =>
+      f.endsWith('.sqlite'),
+    );
+    assert.equal(
+      filesAfterReopen.length,
+      1,
+      'Restart must NOT create a new SQLite database file on disk',
+    );
+
     await page.waitForFunction(
       () => document.documentElement.getAttribute('data-theme') === 'dark',
     );
@@ -122,6 +178,14 @@ async function main() {
 
     await page.waitForURL('**/dashboard');
     await page.getByText('EUR').first().waitFor();
+
+    await page.getByRole('link', { name: 'To-Do Manager' }).click();
+    await page.waitForURL('**/todos');
+    await page.getByText('Desktop Quarterly Backup').waitFor({ timeout: 5000 });
+
+    await page.getByRole('link', { name: 'Expenses Manager' }).click();
+    await page.waitForURL('**/expenses');
+    await page.getByText('Server Rack UPS').waitFor({ timeout: 5000 });
 
     await app.close();
     app = null;

@@ -100,9 +100,22 @@ async function main() {
       }
     });
 
-    console.log(`1. Navigating to production PWA at ${baseUrl}/welcome`);
+    console.log('1. Navigating to production PWA at ' + baseUrl + '/welcome');
     await page.goto(`${baseUrl}/welcome`, { waitUntil: 'networkidle' });
     await page.waitForSelector('uba-welcome-page');
+
+    console.log('2. Verifying automatic first-launch SQLite WASM + IndexedDB setup');
+    await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    await page
+      .getByText('Initial local database was set up automatically')
+      .waitFor({ timeout: 10000 });
+    const initialDbUuid = (
+      await page
+        .locator('.uba-welcome__details div', { hasText: 'Database ID' })
+        .locator('dd')
+        .textContent()
+    )?.trim();
+    assert.ok(initialDbUuid && initialDbUuid !== '—', 'Initial Database UUID must be present');
 
     // Verify manifest & active Service Worker registration
     const manifestResp = await page.evaluate(async () => {
@@ -118,14 +131,24 @@ async function main() {
     });
     assert.equal(swReady, true, 'ngsw-worker.js must become active');
 
-    // Reload once so the active Service Worker controls the page before going offline
+    // Reload once so the active Service Worker controls the page; verify reopen uses existing DB
     await page.reload({ waitUntil: 'networkidle' });
     const controlled = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
     assert.equal(controlled, true, 'Page must be controlled by Service Worker');
-
-    console.log('2. Creating local SQLite WASM + IndexedDB database');
-    await page.getByRole('button', { name: 'Create Database' }).click();
-    await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    await page
+      .getByText('Existing local database reopened automatically')
+      .waitFor({ timeout: 10000 });
+    const swReloadUuid = (
+      await page
+        .locator('.uba-welcome__details div', { hasText: 'Database ID' })
+        .locator('dd')
+        .textContent()
+    )?.trim();
+    assert.equal(
+      swReloadUuid,
+      initialDbUuid,
+      'Service Worker control reload must reuse the exact same database UUID',
+    );
 
     console.log('3. Registering offline user and signing in');
     await page.getByRole('button', { name: 'Register Account' }).click();
@@ -143,7 +166,24 @@ async function main() {
     await page.waitForURL('**/dashboard');
     await page.getByText('e2e_owner').first().waitFor();
 
-    console.log('4. Saving Dark Theme and INR Currency preferences');
+    console.log('4. Verifying full To-Do & Expenses CRUD + Settings persistence');
+    await page.getByRole('link', { name: 'To-Do Manager' }).click();
+    await page.waitForURL('**/todos');
+    await page.getByRole('button', { name: 'New Task' }).click();
+    await page
+      .locator('input[placeholder="e.g. Review monthly supplier invoices"]')
+      .fill('Audit Q4 Stock');
+    await page.getByRole('dialog').getByRole('button', { name: 'Create Task' }).click();
+    await page.getByText('Audit Q4 Stock').waitFor({ timeout: 5000 });
+
+    await page.getByRole('link', { name: 'Expenses Manager' }).click();
+    await page.waitForURL('**/expenses');
+    await page.getByRole('button', { name: 'Add Expense' }).first().click();
+    await page.locator('input[placeholder="e.g., Printer toner cartridge"]').fill('Office Coffee');
+    await page.locator('input[placeholder="0.00"]').fill('45.50');
+    await page.locator('.uba-dialog').getByRole('button', { name: 'Add Expense' }).click();
+    await page.getByText('Office Coffee').waitFor({ timeout: 5000 });
+
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.waitForURL('**/settings');
     await page.getByLabel('Theme', { exact: true }).selectOption('dark');
@@ -153,26 +193,41 @@ async function main() {
       () => document.documentElement.getAttribute('data-theme') === 'dark',
     );
 
-    console.log('5. Testing browser refresh persistence');
+    console.log('5. Reloading browser to verify automatic reopen of existing DB (no new DB)');
     await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForURL('**/welcome');
-    await page.getByRole('button', { name: 'Open Database' }).click();
-    await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    // Because DB auto-reopened before authGuard ran, browser lands directly on /login?returnUrl=%2Fsettings
+    await page.waitForURL('**/login?returnUrl=%2Fsettings');
     await page.waitForFunction(
       () => document.documentElement.getAttribute('data-theme') === 'dark',
     );
+    await page.goto(`${baseUrl}/welcome`, { waitUntil: 'networkidle' });
+    await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    await page
+      .getByText('Existing local database reopened automatically')
+      .waitFor({ timeout: 10000 });
+    const reloadedDbUuid = (
+      await page
+        .locator('.uba-welcome__details div', { hasText: 'Database ID' })
+        .locator('dd')
+        .textContent()
+    )?.trim();
+    assert.equal(reloadedDbUuid, initialDbUuid, 'Reload must reopen the exact same database UUID');
 
     console.log('6. Stopping HTTP server + enabling browser offline mode');
     await closeServer();
     await context.setOffline(true);
 
-    // Offline startup from Service Worker cache on deep route
+    // Offline startup from Service Worker cache on deep route — opens existing DB automatically
     await page.goto(`${baseUrl}/welcome`, { waitUntil: 'domcontentloaded' });
     await page.getByText('Offline Mode').waitFor({ timeout: 10000 });
-    await page.getByRole('button', { name: 'Open Database' }).click();
     await page.getByText('Database: ready').waitFor({ timeout: 10000 });
+    await page
+      .getByText('Existing local database reopened automatically')
+      .waitFor({ timeout: 10000 });
 
-    console.log('7. Signing in and navigating offline across all workspace routes');
+    console.log(
+      '7. Signing in offline and verifying persisted To-Dos, Expenses, and workspace routes',
+    );
     await page.getByRole('button', { name: 'Go to Login' }).click();
     await page.waitForURL('**/login');
     await page.locator('input[placeholder="Enter your User ID"]').fill('e2e_owner');
@@ -181,6 +236,14 @@ async function main() {
 
     await page.waitForURL('**/dashboard');
     await page.getByText('INR').first().waitFor();
+
+    await page.getByRole('link', { name: 'To-Do Manager' }).click();
+    await page.waitForURL('**/todos');
+    await page.getByText('Audit Q4 Stock').waitFor({ timeout: 5000 });
+
+    await page.getByRole('link', { name: 'Expenses Manager' }).click();
+    await page.waitForURL('**/expenses');
+    await page.getByText('Office Coffee').waitFor({ timeout: 5000 });
 
     await page.getByRole('link', { name: 'User Profile' }).click();
     await page.waitForURL('**/profile');

@@ -1,1 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global base styles for Universal Business App.
+ * Design tokens, themes, and component primitives will be introduced in Phase 2.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: #111827;
+  background-color: #f8fafc;
+}

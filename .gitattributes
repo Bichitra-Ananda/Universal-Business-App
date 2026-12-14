@@ -1,0 +1,14 @@
+# Normalize line endings across Windows, macOS, and Linux contributors
+* text=auto eol=lf
+
+# Windows batch and PowerShell scripts require CRLF on Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary

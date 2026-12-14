@@ -1,4 +1,6 @@
-import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { EnvironmentProviders, Injector, makeEnvironmentProviders } from '@angular/core';
+import { getElectronBridge } from './adapters/electron-bridge.model';
+import { ElectronSqliteAdapter } from './adapters/electron-sqlite.adapter';
 import { WebSqliteAdapter } from './adapters/web-sqlite.adapter';
 import { DATABASE_ADAPTER } from './database-adapter.interface';
 import {
@@ -10,13 +12,14 @@ import {
 /**
  * Registers the platform-appropriate database persistence store and SQLite adapter.
  *
- * Phase 3 provides the Web SQLite WASM + IndexedDB implementation (with an automatic
- * in-memory fallback when running under Node/jsdom unit tests).
- * Phases 7 and 8 will plug in Electron IPC SQLite and Capacitor Android SQLite adapters
- * behind the same `DATABASE_ADAPTER` token.
+ * - **Electron Desktop**: `ElectronSqliteAdapter` (IPC -> native `node:sqlite`).
+ * - **Web / Browser**: `WebSqliteAdapter` (`sql.js` WASM -> IndexedDB, with `MemoryBinaryStore` in Node/jsdom tests).
+ * - **Android (Phase 8)**: Capacitor native SQLite adapter.
  */
 export function provideDatabaseLayer(): EnvironmentProviders {
   return makeEnvironmentProviders([
+    ElectronSqliteAdapter,
+    WebSqliteAdapter,
     {
       provide: BINARY_PERSISTENCE_STORE,
       useFactory: () =>
@@ -24,7 +27,9 @@ export function provideDatabaseLayer(): EnvironmentProviders {
     },
     {
       provide: DATABASE_ADAPTER,
-      useClass: WebSqliteAdapter,
+      useFactory: (injector: Injector) =>
+        getElectronBridge() ? injector.get(ElectronSqliteAdapter) : injector.get(WebSqliteAdapter),
+      deps: [Injector],
     },
   ]);
 }

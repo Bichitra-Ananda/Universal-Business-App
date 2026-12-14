@@ -2,6 +2,8 @@ export * from './authentication/auth.guards';
 export * from './authentication/auth.model';
 export * from './authentication/auth.service';
 export * from './authentication/session.service';
+export * from './database/adapters/electron-bridge.model';
+export * from './database/adapters/electron-sqlite.adapter';
 export * from './database/crypto-hash.util';
 export * from './database/database-adapter.interface';
 export * from './database/database.model';

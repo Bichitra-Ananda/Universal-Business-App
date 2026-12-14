@@ -8,30 +8,33 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 6 — Web Application (PWA)** is complete:
+**Phase 7 — Windows Desktop (Electron)** is complete:
 
-- Angular 22 standalone application (`universal-business-app`) with responsive UI shell, design tokens, persisted light/dark themes, structured logging, and centralized error handling.
-- Offline-first database & PWA: `PlatformService`, `ConnectivityService`, `PwaInstallService`, `WebCacheService` (`ngsw-config.json`, `manifest.webmanifest`, precached icons & SQLite WASM assets), `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables.
-- Local Authentication & Security: Argon2id password hashing (`hash-wasm`), `AuthService` (registration, login, 5-attempt lockout, password change, audit logs), in-memory `SessionService`, route guards, and Welcome / Registration / Login screens.
-- Workspace & Administration: Dashboard (`/dashboard`), User Profile (`/profile`), Settings (`/settings`), Database Management (`/database-management`), and automated headless Chrome offline PWA E2E verification (`npm run test:web-e2e`).
+- Angular 22 standalone application (`universal-business-app`) running on **Web (PWA)** and **Windows Desktop (Electron 45 + native `node:sqlite` + NSIS installer)** from one shared codebase.
+- Hardened Electron main/preload/IPC architecture (`electron/`): `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP headers, `uba://app` offline protocol, native Windows Save As dialogs, and `ElectronSqliteAdapter`.
+- Local Authentication & Security: Argon2id password hashing (`hash-wasm`), `AuthService` (registration, login, 5-attempt lockout, password change, audit logs), in-memory `SessionService`, route guards, and Welcome / Registration / Login / Dashboard / Profile / Settings / Database Management screens.
+- Automated verification: Vitest unit & integration suite (`npm test`), headless Chrome offline PWA E2E (`npm run test:web-e2e`), real Electron Desktop E2E with app restart persistence (`npm run test:electron-e2e`), and Windows NSIS installer (`npm run electron:dist`).
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 
 ## Technology Stack
 
 - **Frontend**: Angular 22, TypeScript, Standalone Components, Angular Router, Reactive Forms, SCSS, RxJS
-- **Testing**: Vitest (`ng test`) + Headless Chrome E2E (`npm run test:web-e2e`)
-- **Desktop (Planned — Phase 7)**: Electron, secure preload IPC, SQLite, NSIS installer
+- **Testing**: Vitest (`ng test`), Chrome Offline E2E (`npm run test:web-e2e`), Electron Desktop E2E (`npm run test:electron-e2e`)
+- **Desktop (Phase 7)**: Electron 45, hardened preload IPC, built-in native `node:sqlite`, Windows NSIS installer (`electron-builder`)
 - **Mobile (Planned — Phase 8)**: Capacitor, Android SDK, native SQLite
 
 ## Quick Commands
 
 ```powershell
-npm start            # Start local Angular dev server (http://localhost:4200/)
-npm run build        # Production PWA build (dist/universal-business-app/browser)
-npm test             # Run unit and integration tests via Vitest
-npm run test:web-e2e # Run production PWA offline tests in headless Chrome
-npm run typecheck    # Run strict TypeScript typechecking
+npm start             # Start local Angular dev server (http://localhost:4200/)
+npm run build         # Production PWA build (dist/universal-business-app/browser)
+npm run electron:start # Build and launch Windows Desktop Electron app
+npm run electron:dist  # Build Windows NSIS installer (release/)
+npm test              # Run unit and integration tests via Vitest
+npm run test:web-e2e  # Run production PWA offline tests in headless Chrome
+npm run test:electron-e2e # Run Electron desktop & restart persistence E2E
+npm run typecheck     # Run strict TypeScript typechecking (Angular + Electron)
 ```
 
 ## Documentation Index

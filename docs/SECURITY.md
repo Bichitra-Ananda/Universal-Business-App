@@ -19,8 +19,10 @@
 5. **Protected Routes & Redirect Hygiene (`auth.guards.ts`)**
    - `databaseReadyGuard`, `authGuard`, and `guestOnlyGuard` enforce database initialization and active session state.
    - Post-login `returnUrl` parameters are validated with `isSafeInternalPath()` to reject open redirects (`//...`, external URLs).
-6. **Electron Hardening (Planned — Phase 7)**
-   - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, minimal typed `contextBridge` API.
+6. **Electron Hardening (Implemented — Phase 7)**
+   - `contextIsolation: true`, `nodeIntegration: false`, `nodeIntegrationInWorker: false`, `sandbox: true`, `webSecurity: true`.
+   - Self-contained preload `contextBridge` exposing only typed domain methods under `window.ubaElectron` (zero raw `ipcRenderer`, `fs`, or SQLite handles).
+   - Main-process IPC handlers verify `event.senderFrame.url` origin (`uba://app`), reject invalid database names (preventing path traversal), and enforce Content-Security-Policy headers (`script-src 'self' 'wasm-unsafe-eval'`).
 
 ## Local-Device Security Limitations
 

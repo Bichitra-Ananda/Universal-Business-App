@@ -1,0 +1,26 @@
+appId: com.universalbusinessapp.desktop
+productName: Universal Business App
+copyright: Copyright © 2026 Universal Business App
+directories:
+  output: release
+asar: true
+files:
+  - dist/universal-business-app/browser/**/*
+  - dist-electron/**/*
+  - package.json
+  - '!node_modules/**/*'
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: public/icons/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Universal Business App
+  installerIcon: public/icons/icon.ico
+  uninstallerIcon: public/icons/icon.ico

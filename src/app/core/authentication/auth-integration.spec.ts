@@ -209,7 +209,7 @@ describe('Authentication, Lockout, Session & Route Guards Integration', () => {
   });
 
   it('expires inactive sessions automatically and enforces route guards', async () => {
-    setupTestBed(30); // 30ms idle timeout for deterministic expiration check
+    setupTestBed(250); // 250ms idle timeout for deterministic expiration check without CPU flake
     await dbService.createDatabase('guard_db');
 
     const routeSnap = {} as ActivatedRouteSnapshot;
@@ -242,7 +242,7 @@ describe('Authentication, Lockout, Session & Route Guards Integration', () => {
     ).toBe(true);
 
     // Wait past idle timeout
-    await new Promise<void>((resolve) => setTimeout(resolve, 75));
+    await new Promise<void>((resolve) => setTimeout(resolve, 320));
     expect(sessionService.checkExpiration()).toBe(false);
     expect(sessionService.isAuthenticated()).toBe(false);
 

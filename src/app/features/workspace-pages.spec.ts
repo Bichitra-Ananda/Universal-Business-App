@@ -140,9 +140,10 @@ describe('Dashboard, Profile, Settings & Database Management Pages', () => {
 
     let downloadedName = '';
     let downloadedContent: string | Uint8Array = '';
-    vi.spyOn(fileTransfer, 'downloadFile').mockImplementation((name, data) => {
+    vi.spyOn(fileTransfer, 'downloadFile').mockImplementation(async (name, data) => {
       downloadedName = name;
       downloadedContent = data;
+      return true;
     });
     vi.spyOn(confirmDialog, 'confirm').mockResolvedValue(true);
 

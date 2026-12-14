@@ -138,11 +138,54 @@ function generateIcon(size, filename, maskable = false) {
     }
   }
 
-  writeFileSync(join(ICONS_DIR, filename), encodePng(size, size, rgba));
+  const pngBuffer = encodePng(size, size, rgba);
+  if (filename) {
+    writeFileSync(join(ICONS_DIR, filename), pngBuffer);
+  }
+  return pngBuffer;
+}
+
+function writeIco(entries, outputPath) {
+  // Windows ICONDIR header (6 bytes) + ICONDIRENTRY (16 bytes each) + PNG image payloads
+  const count = entries.length;
+  const headerSize = 6 + count * 16;
+  const header = Buffer.alloc(headerSize);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type 1 = icon
+  header.writeUInt16LE(count, 4);
+
+  let offset = headerSize;
+  const buffers = [header];
+  for (let i = 0; i < count; i++) {
+    const { size, png } = entries[i];
+    const entryOffset = 6 + i * 16;
+    header[entryOffset] = size >= 256 ? 0 : size;
+    header[entryOffset + 1] = size >= 256 ? 0 : size;
+    header[entryOffset + 2] = 0;
+    header[entryOffset + 3] = 0;
+    header.writeUInt16LE(1, entryOffset + 4); // planes
+    header.writeUInt16LE(32, entryOffset + 6); // bpp
+    header.writeUInt32LE(png.length, entryOffset + 8);
+    header.writeUInt32LE(offset, entryOffset + 12);
+    offset += png.length;
+    buffers.push(png);
+  }
+
+  writeFileSync(outputPath, Buffer.concat(buffers));
 }
 
 generateIcon(180, 'apple-touch-icon-180x180.png', false);
 generateIcon(192, 'icon-192x192.png', false);
 generateIcon(512, 'icon-512x512.png', false);
 generateIcon(512, 'icon-maskable-512x512.png', true);
-console.log('Generated PWA icons in public/icons');
+
+writeIco(
+  [
+    { size: 256, png: generateIcon(256, null, false) },
+    { size: 48, png: generateIcon(48, null, false) },
+    { size: 32, png: generateIcon(32, null, false) },
+    { size: 16, png: generateIcon(16, null, false) },
+  ],
+  join(ICONS_DIR, 'icon.ico'),
+);
+console.log('Generated PWA icons + Windows icon.ico in public/icons');

@@ -243,13 +243,17 @@ export class DatabaseManagementPage implements OnInit {
       const envelope = await this.databaseService.backupDatabase();
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       const filename = `${envelope.databaseName}-${stamp}.uba-backup.json`;
-      this.fileTransfer.downloadFile(
+      const saved = await this.fileTransfer.downloadFile(
         filename,
         JSON.stringify(envelope, null, 2),
         'application/json',
       );
       await this.loadAuditLogs();
-      this.notifications.success(`Backup "${filename}" downloaded.`, 'Backup Created');
+      if (saved) {
+        this.notifications.success(`Backup "${filename}" saved.`, 'Backup Created');
+      } else {
+        this.notifications.info('Backup save was cancelled.');
+      }
     } catch (error) {
       this.handleFailure('Failed to create backup.', error);
     } finally {
@@ -307,8 +311,12 @@ export class DatabaseManagementPage implements OnInit {
       const bytes = await this.databaseService.exportDatabase();
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       const filename = `universal-business-app-${stamp}.sqlite`;
-      this.fileTransfer.downloadFile(filename, bytes, 'application/x-sqlite3');
-      this.notifications.success(`Exported "${filename}" (${bytes.byteLength} bytes).`);
+      const saved = await this.fileTransfer.downloadFile(filename, bytes, 'application/x-sqlite3');
+      if (saved) {
+        this.notifications.success(`Exported "${filename}" (${bytes.byteLength} bytes).`);
+      } else {
+        this.notifications.info('SQLite export was cancelled.');
+      }
     } catch (error) {
       this.handleFailure('Failed to export SQLite database.', error);
     } finally {

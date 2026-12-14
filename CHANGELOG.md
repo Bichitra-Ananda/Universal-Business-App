@@ -2,6 +2,21 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.7.0] - Phase 7: Windows Desktop (Electron)
+
+### Added
+
+- Installed `electron@45.7.0`, `electron-builder@26.18.0`, and `@types/node@^24.0.0`.
+- Implemented hardened Electron desktop architecture under `electron/`:
+  - `electron/main/index.ts` — single-instance lock, custom `uba://app` privileged protocol for offline SPA routing, isolated data directory (`UBA_DATA_DIR` / `<appData>/Universal Business App/data`), and window lifecycle.
+  - `electron/security/window-security.ts` — `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, navigation/popup blocking, CSP header enforcement, and IPC sender origin verification.
+  - `electron/preload/preload.ts` — sandbox-compatible `contextBridge` exposing strictly typed `window.ubaElectron`.
+  - `electron/database/sqlite-manager.ts` — native C++ SQLite via Node/Electron built-in `node:sqlite` (`DatabaseSync`) with parameterized queries, nested `SAVEPOINT` transactions, `PRAGMA foreign_keys = ON`, and integrity-verified binary import/export.
+  - `electron/backup/file-backup.service.ts` & `electron/ipc/register-ipc.ts` — native Windows Save As dialog and validated IPC handlers.
+- Implemented Angular `ElectronSqliteAdapter` (`src/app/core/database/adapters/electron-sqlite.adapter.ts`) and updated `provideDatabaseLayer()` + `FileTransferService` for seamless Desktop/Web switching.
+- Configured Windows `.ico` generation (`public/icons/icon.ico`), `electron/tsconfig.json`, and `electron-builder.yml` producing `release/Universal Business App Setup 0.1.0.exe` (NSIS installer).
+- Added unit tests (`electron-sqlite.adapter.spec.ts`) and real Electron E2E verification (`tests/electron-desktop.e2e.mjs`, `npm run test:electron-e2e`).
+
 ## [0.6.0] - Phase 6: Web Application (PWA & Offline Verification)
 
 ### Added

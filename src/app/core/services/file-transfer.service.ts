@@ -1,23 +1,38 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
+import { getElectronBridge } from '../database/adapters/electron-bridge.model';
 
 /**
  * Abstracts client file downloads and file uploads cleanly out of Angular components.
  *
- * Phase 7 (Electron) and Phase 8 (Capacitor) can extend or override file transfer
- * behavior behind this service without altering feature UI components.
+ * - On Electron Desktop: opens a native Windows Save As dialog via `window.ubaElectron.files.saveFile`.
+ * - On Web: triggers an offline Blob download via an anchor element.
  */
 @Injectable({ providedIn: 'root' })
 export class FileTransferService {
   private readonly document = inject(DOCUMENT);
 
   /**
-   * Triggers a local file download from UTF-8 text or binary bytes.
+   * Saves or downloads a local file, returning `false` if the user cancels a native save dialog.
    */
-  downloadFile(filename: string, data: string | Uint8Array, mimeType: string): void {
+  async downloadFile(
+    filename: string,
+    data: string | Uint8Array,
+    mimeType: string,
+  ): Promise<boolean> {
+    const electronBridge = getElectronBridge();
+    if (electronBridge) {
+      const result = await electronBridge.files.saveFile({
+        defaultFilename: filename,
+        data,
+        mimeType,
+      });
+      return result.saved;
+    }
+
     const win = this.document.defaultView;
     if (!win) {
-      return;
+      return false;
     }
 
     let blobPart: BlobPart;
@@ -40,6 +55,7 @@ export class FileTransferService {
       this.document.body.appendChild(anchor);
       anchor.click();
       this.document.body.removeChild(anchor);
+      return true;
     } finally {
       win.URL.revokeObjectURL(url);
     }

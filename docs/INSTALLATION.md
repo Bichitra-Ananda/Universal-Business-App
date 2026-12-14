@@ -27,8 +27,10 @@ npm run build
 npm start
 ```
 
-## Platform-Specific Prerequisites (Upcoming Phases)
+## Platform-Specific Build Commands
 
-- **Phase 6 (Web PWA)**: Modern Chromium/Firefox/Edge browser for Service Worker and offline storage testing.
-- **Phase 7 (Windows Desktop)**: Electron + SQLite native build toolchain (Windows SDK / C++ Build Tools if compiling native addons) and NSIS packaging via `electron-builder`.
-- **Phase 8 (Android)**: Android Studio, Android SDK, JDK, and Capacitor CLI.
+- **Web PWA**: `npm run build` -> outputs `dist/universal-business-app/browser/` (`npm run test:web-e2e` verifies offline Chrome startup).
+- **Windows Desktop (Electron)**:
+  - `npm run electron:start` — builds Angular + Electron TypeScript and launches `electron.exe`.
+  - `npm run electron:dist` — builds Windows NSIS installer under `release/Universal Business App Setup 0.1.0.exe` (uses Electron 45's built-in native `node:sqlite`, requiring no C++ Build Tools).
+- **Android (Upcoming — Phase 8)**: Android Studio, Android SDK, JDK, and Capacitor CLI.

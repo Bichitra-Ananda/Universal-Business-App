@@ -2,6 +2,16 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.8.0] - Phase 8: Android (Capacitor)
+
+### Added
+
+- Installed `@capacitor/core@9.2.0`, `@capacitor/android@9.2.0`, `@capacitor/filesystem@9.0.0`, `@capacitor-community/sqlite@8.1.1`, and `@capacitor/cli@9.2.0`.
+- Implemented `CapacitorSqliteAdapter` (`src/app/core/database/adapters/capacitor-sqlite.adapter.ts`) backing `DatabaseAdapter` with native Android SQLite (`@capacitor-community/sqlite`), `SAVEPOINT` transactions, `PRAGMA foreign_keys = ON`, and integrity-verified binary export/import.
+- Updated `provideDatabaseLayer()`, `PlatformService`, `FileTransferService` (`Directory.Documents`), and `app.config.ts` for native Android execution.
+- Configured `capacitor.config.ts` (`com.universalbusinessapp.mobile`) and generated the native `android/` Capacitor project (`npx cap add android`), hardening `AndroidManifest.xml` (`android:allowBackup="false"`, `android:usesCleartextTraffic="false"`).
+- Added unit tests in `capacitor-sqlite.adapter.spec.ts`.
+
 ## [0.7.0] - Phase 7: Windows Desktop (Electron)
 
 ### Added

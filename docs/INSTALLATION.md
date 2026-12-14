@@ -33,4 +33,6 @@ npm start
 - **Windows Desktop (Electron)**:
   - `npm run electron:start` — builds Angular + Electron TypeScript and launches `electron.exe`.
   - `npm run electron:dist` — builds Windows NSIS installer under `release/Universal Business App Setup 0.1.0.exe` (uses Electron 45's built-in native `node:sqlite`, requiring no C++ Build Tools).
-- **Android (Upcoming — Phase 8)**: Android Studio, Android SDK, JDK, and Capacitor CLI.
+- **Android (Capacitor)**:
+  - `npm run cap:sync` — builds Angular assets and syncs plugins (`@capacitor-community/sqlite`, `@capacitor/filesystem`) into `android/`.
+  - To compile APKs and run on a device/emulator, install **JDK 21**, **Android Studio**, and **Android SDK** (`ANDROID_HOME` + `JAVA_HOME`), then run `cd android; .\gradlew.bat assembleDebug` or `npm run cap:open`.

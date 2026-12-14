@@ -1,19 +1,25 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Encoding } from '@capacitor/filesystem';
 import { getElectronBridge } from '../database/adapters/electron-bridge.model';
+import { CAPACITOR_FILESYSTEM_PLUGIN } from '../database/adapters/capacitor-sqlite.adapter';
+import { uint8ArrayToBase64 } from '../database/crypto-hash.util';
 
 /**
  * Abstracts client file downloads and file uploads cleanly out of Angular components.
  *
- * - On Electron Desktop: opens a native Windows Save As dialog via `window.ubaElectron.files.saveFile`.
- * - On Web: triggers an offline Blob download via an anchor element.
+ * - **Electron Desktop**: opens native Windows Save As dialog via IPC.
+ * - **Android (Capacitor)**: writes backup/export files into `Directory.Documents/UniversalBusinessApp/`.
+ * - **Web**: triggers an offline Blob download via an anchor element.
  */
 @Injectable({ providedIn: 'root' })
 export class FileTransferService {
   private readonly document = inject(DOCUMENT);
+  private readonly filesystem = inject(CAPACITOR_FILESYSTEM_PLUGIN);
 
   /**
-   * Saves or downloads a local file, returning `false` if the user cancels a native save dialog.
+   * Saves or downloads a local file, returning `false` if cancelled.
    */
   async downloadFile(
     filename: string,
@@ -28,6 +34,27 @@ export class FileTransferService {
         mimeType,
       });
       return result.saved;
+    }
+
+    if (Capacitor.isNativePlatform()) {
+      const targetPath = `UniversalBusinessApp/${filename}`;
+      if (typeof data === 'string') {
+        await this.filesystem.writeFile({
+          path: targetPath,
+          data,
+          directory: Directory.Documents,
+          encoding: Encoding.UTF8,
+          recursive: true,
+        });
+      } else {
+        await this.filesystem.writeFile({
+          path: targetPath,
+          data: uint8ArrayToBase64(data),
+          directory: Directory.Documents,
+          recursive: true,
+        });
+      }
+      return true;
     }
 
     const win = this.document.defaultView;

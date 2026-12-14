@@ -1,13 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { PlatformCapabilities, RuntimePlatform } from './platform.model';
 
 interface ElectronMarkerWindow {
   readonly ubaElectron?: unknown;
-  readonly Capacitor?: {
-    isNativePlatform?: () => boolean;
-    getPlatform?: () => string;
-  };
 }
 
 /**
@@ -36,7 +33,7 @@ export class PlatformService {
     let platform: RuntimePlatform = 'web';
     if (win?.ubaElectron !== undefined) {
       platform = 'electron';
-    } else if (win?.Capacitor?.isNativePlatform?.() === true) {
+    } else if (Capacitor.isNativePlatform()) {
       platform = 'android';
     }
 

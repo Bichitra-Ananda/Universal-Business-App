@@ -23,6 +23,9 @@
    - `contextIsolation: true`, `nodeIntegration: false`, `nodeIntegrationInWorker: false`, `sandbox: true`, `webSecurity: true`.
    - Self-contained preload `contextBridge` exposing only typed domain methods under `window.ubaElectron` (zero raw `ipcRenderer`, `fs`, or SQLite handles).
    - Main-process IPC handlers verify `event.senderFrame.url` origin (`uba://app`), reject invalid database names (preventing path traversal), and enforce Content-Security-Policy headers (`script-src 'self' 'wasm-unsafe-eval'`).
+7. **Android Hardening (Phase 8)**
+   - `android:allowBackup="false"` prevents `adb backup` or cloud extraction of internal SQLite database files.
+   - `android:usesCleartextTraffic="false"` and `allowMixedContent: false` block insecure HTTP cleartext traffic inside Capacitor's WebView.
 
 ## Local-Device Security Limitations
 

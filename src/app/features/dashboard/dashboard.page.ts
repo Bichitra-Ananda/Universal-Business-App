@@ -14,6 +14,8 @@ import { AppPreferencesService } from '@core/services/app-preferences.service';
 import { NotificationService } from '@core/services/notification.service';
 import { UserProfileService, UserProfileView } from '@core/services/user-profile.service';
 import { environment } from '@env/environment';
+import { ExpensesService } from '@features/expenses/services/expenses.service';
+import { TodoService } from '@features/todos/services/todo.service';
 import { PageLayoutComponent } from '@layout/page-layout/page-layout.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { TableColumn, TableComponent } from '@shared/components/table/table.component';
@@ -48,6 +50,12 @@ import { FileSizePipe } from '@shared/pipes/file-size.pipe';
       (retry)="loadDashboardData()"
     >
       <div page-actions class="uba-dash__actions">
+        <uba-button variant="outline" size="sm" (clicked)="goTo('/todos')">
+          To-Do Manager
+        </uba-button>
+        <uba-button variant="outline" size="sm" (clicked)="goTo('/expenses')">
+          Expenses
+        </uba-button>
         <uba-button variant="outline" size="sm" (clicked)="goTo('/settings')">
           Settings
         </uba-button>
@@ -100,6 +108,28 @@ import { FileSizePipe } from '@shared/pipes/file-size.pipe';
           <strong class="uba-dash__kpi-value">{{ today | ubaDate }}</strong>
           <span class="uba-dash__kpi-meta">
             Currency sample: {{ 1250.5 | ubaCurrency }} · v{{ appVersion }}
+          </span>
+        </article>
+
+        <article class="uba-card uba-dash__kpi">
+          <span class="uba-dash__kpi-label">Open To-Dos</span>
+          <strong class="uba-dash__kpi-value">
+            {{ todoService.summary().pending + todoService.summary().inProgress }}
+          </strong>
+          <span class="uba-dash__kpi-meta">
+            {{ todoService.summary().completed }} completed ·
+            {{ todoService.summary().overdue }} overdue
+          </span>
+        </article>
+
+        <article class="uba-card uba-dash__kpi">
+          <span class="uba-dash__kpi-label">This Month Expenses</span>
+          <strong class="uba-dash__kpi-value">
+            {{ expensesService.summary().thisMonthAmount | ubaCurrency }}
+          </strong>
+          <span class="uba-dash__kpi-meta">
+            {{ expensesService.summary().transactionCount }} transactions · All-time
+            {{ expensesService.summary().totalAmount | ubaCurrency }}
           </span>
         </article>
       </div>
@@ -207,6 +237,8 @@ export class DashboardPage implements OnInit {
   protected readonly preferences = inject(AppPreferencesService);
   protected readonly notifications = inject(NotificationService);
   protected readonly moduleRegistry = inject(BusinessModuleRegistryService);
+  protected readonly todoService = inject(TodoService);
+  protected readonly expensesService = inject(ExpensesService);
 
   protected readonly appName = environment.appName;
   protected readonly appVersion = environment.appVersion;
@@ -249,6 +281,8 @@ export class DashboardPage implements OnInit {
       const [profile, logs] = await Promise.all([
         this.profileService.loadCurrentProfile(),
         this.auditRepo.listRecent(15),
+        this.todoService.loadTodos(),
+        this.expensesService.loadExpenses(),
       ]);
       this.profile.set(profile);
       this.recentAuditLogs.set(logs);

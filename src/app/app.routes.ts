@@ -60,6 +60,16 @@ export const routes: Routes = [
       import('@features/shell-overview/shell-overview.page').then((m) => m.ShellOverviewPage),
   },
   {
+    path: 'todos',
+    canActivate: [authGuard],
+    loadChildren: () => import('@features/todos/todos.routes').then((m) => m.TODOS_ROUTES),
+  },
+  {
+    path: 'expenses',
+    canActivate: [authGuard],
+    loadChildren: () => import('@features/expenses/expenses.routes').then((m) => m.EXPENSES_ROUTES),
+  },
+  {
     path: '**',
     redirectTo: 'welcome',
   },

@@ -10,6 +10,8 @@ import { Capacitor } from '@capacitor/core';
 import { getElectronBridge } from '@core/database/adapters/electron-bridge.model';
 import { provideDatabaseLayer } from '@core/database/database.providers';
 import { GlobalErrorHandler } from '@core/errors/global-error-handler';
+import { provideExpensesModule } from '@features/expenses/expenses.module';
+import { provideTodosModule } from '@features/todos/todos.module';
 import { routes } from './app.routes';
 
 const isWebRuntime = !getElectronBridge() && !Capacitor.isNativePlatform();
@@ -28,6 +30,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideDatabaseLayer(),
+    provideTodosModule(),
+    provideExpensesModule(),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode() && isWebRuntime,
       registrationStrategy: 'registerImmediately',

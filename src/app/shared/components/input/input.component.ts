@@ -2,7 +2,7 @@ import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IconComponent } from '../icon/icon.component';
 
-export type InputFieldType = 'text' | 'password' | 'email' | 'number' | 'search';
+export type InputFieldType = 'text' | 'password' | 'email' | 'number' | 'search' | 'date';
 
 let nextInputUniqueId = 1;
 

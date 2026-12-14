@@ -1,6 +1,6 @@
 # Database Architecture
 
-> Status: **All three platform adapters implemented (`WebSqliteAdapter`, `ElectronSqliteAdapter`, `CapacitorSqliteAdapter`), along with the initial 7-table schema, repositories, and backup/restore.**
+> Status: **All three platform adapters implemented (`WebSqliteAdapter`, `ElectronSqliteAdapter`, `CapacitorSqliteAdapter`), along with core + module migrations (`v1`–`v3`), repositories, and backup/restore.**
 
 ## Implemented Layering
 
@@ -20,6 +20,16 @@
 5. `database_migrations` — Primary key (`version`), unique `name`, `checksum`, `applied_at`.
 6. `login_attempts` — Auto-incrementing PK (`id`), `user_identifier`, `success`, `failure_reason`, `platform`, `attempted_at`, `created_at`, indexed on `(user_identifier, attempted_at DESC)`.
 7. `audit_logs` — Auto-incrementing PK (`id`), optional FK `actor_user_id -> users(id) ON DELETE SET NULL`, `action`, `entity_type`, `entity_id`, `details_json`, `created_at`, indexed by actor and action.
+
+## Module Schema Tables (`v2` & `v3`)
+
+- **v2 (`002_todo_module_schema`)**: 8. `todos` — User-scoped tasks (`owner_user_id -> users(id) ON DELETE CASCADE`) with status, priority, due date, completion timestamp, and indexes.
+- **v3 (`003_expenses_module_schema`)**: 9. `expense_categories` — User-scoped categories (`UNIQUE (owner_user_id, name)`), badge hex color, and default flag. 10. `expenses` — Financial ledger (`amount > 0` constraint, `category_id -> expense_categories(id) ON DELETE RESTRICT`, `owner_user_id -> users(id) ON DELETE CASCADE`) with payment method, vendor, receipt reference, notes, and date index.
+
+## Module Schema Tables (`v2` & `v3`)
+
+- **v2 (`002_todo_module_schema`)**: 8. `todos` — User-scoped tasks (`owner_user_id -> users(id) ON DELETE CASCADE`) with status, priority, due date, completion timestamp, and indexes.
+- **v3 (`003_expenses_module_schema`)**: 9. `expense_categories` — User-scoped categories (`UNIQUE (owner_user_id, name)`), badge hex color, and default flag. 10. `expenses` — Financial ledger (`amount > 0` constraint, `category_id -> expense_categories(id) ON DELETE RESTRICT`, `owner_user_id -> users(id) ON DELETE CASCADE`) with payment method, vendor, receipt reference, notes, and date index.
 
 ## Parameterized Repositories (`src/app/core/database/repositories/`)
 

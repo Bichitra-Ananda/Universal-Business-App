@@ -12,6 +12,8 @@ import { ARGON2_COST_CONFIG } from '@core/security/password-hasher.service';
 import { AppPreferencesService } from '@core/services/app-preferences.service';
 import { ConfirmationDialogService } from '@core/services/confirmation-dialog.service';
 import { FileTransferService } from '@core/services/file-transfer.service';
+import { provideExpensesModule } from '@features/expenses/expenses.module';
+import { provideTodosModule } from '@features/todos/todos.module';
 import { routes } from '../app.routes';
 import { DashboardPage } from './dashboard/dashboard.page';
 import { DatabaseManagementPage } from './database-management/database-management.page';
@@ -28,6 +30,8 @@ describe('Dashboard, Profile, Settings & Database Management Pages', () => {
       imports: [DashboardPage, ProfilePage, SettingsPage, DatabaseManagementPage],
       providers: [
         provideRouter(routes),
+        provideTodosModule(),
+        provideExpensesModule(),
         { provide: BINARY_PERSISTENCE_STORE, useValue: new MemoryBinaryStore() },
         { provide: DATABASE_ADAPTER, useClass: WebSqliteAdapter },
         {

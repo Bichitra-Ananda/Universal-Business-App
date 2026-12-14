@@ -8,11 +8,11 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 8 — Android (Capacitor)** project & native SQLite integration added:
+**v1.0.0 — Offline Foundation + To-Do & Expenses Manager Modules Complete**:
 
 - Angular 22 standalone application (`universal-business-app`) targeting **Web (PWA)**, **Windows Desktop (Electron 45 + native `node:sqlite`)**, and **Android (Capacitor 9 + `@capacitor-community/sqlite`)** from one shared codebase.
-- Native Android project generated under `android/` (`npx cap sync android`), hardened `AndroidManifest.xml` (`allowBackup="false"`, `usesCleartextTraffic="false"`), and `CapacitorSqliteAdapter` + `FileTransferService` integration.
-- Automated verification on host: Vitest unit & integration suite (`npm test`), headless Chrome offline PWA E2E (`npm run test:web-e2e`), real Electron Desktop E2E with restart persistence (`npm run test:electron-e2e`), and Windows NSIS installer (`npm run electron:dist`). Android APK compilation & device execution require JDK + Android SDK/Studio on the host.
+- Core offline database foundation (migrations `v1`), Argon2id local auth, settings, profile, backup/restore, plus **To-Do Manager (`/todos`, migration `v2`)** and **Expenses Manager (`/expenses`, migration `v3`)** modules integrated into the live Dashboard and sidebar navigation.
+- Automated verification on host: Vitest unit & integration suite (`npm test`), headless Chrome offline PWA E2E (`npm run test:web-e2e`), and real Electron Desktop E2E with restart persistence (`npm run test:electron-e2e`). Android APK compilation & device execution remain external prerequisites requiring JDK + Android SDK/Studio on the host.
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 
@@ -39,6 +39,7 @@ npm run typecheck      # Run strict TypeScript typechecking (Angular + Electron)
 
 ## Documentation Index
 
+- [Application & Developer Guide](./docs/APPLICATION_GUIDE.md) — Complete system manual: architecture, 10-table schema, security, To-Do & Expenses user guide, and build/test workflows
 - [Architecture](./docs/ARCHITECTURE.md) — Layered architecture, folder layout, and module expansion design
 - [Database](./docs/DATABASE.md) — Local database contract, migrations, and backup/restore design
 - [Security](./docs/SECURITY.md) — Local authentication, hashing, IPC isolation, and device threat model

@@ -6,7 +6,8 @@ export type NavSectionId = 'workspace' | 'modules' | 'system';
 /**
  * Supported monochrome inline SVG icon identifiers rendered by navigation and UI components.
  */
-export type NavIconName = 'home' | 'dashboard' | 'users' | 'settings' | 'database' | 'layers';
+export type NavIconName =
+  'home' | 'dashboard' | 'users' | 'settings' | 'database' | 'layers' | 'list-checks' | 'wallet';
 
 /**
  * Declarative navigation entry rendered inside the responsive sidebar.

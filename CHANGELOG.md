@@ -2,6 +2,19 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [1.0.0] - To-Do & Expenses Manager Modules + Comprehensive Documentation
+
+### Added
+
+- **To-Do Manager Module (`/todos`)** under `src/app/features/todos/`:
+  - Additive SQLite schema migration v2 (`002_todo_module_schema`) creating user-scoped `todos` table with indexes and cascade FK to `users(id)`.
+  - Dual-layer validation (`validateTodoInput`, `isoDateValidator`), parameterized `TodoRepository`, reactive `TodoService` with KPI summary & `audit_logs` integration, and `TodosPage` supporting create/edit modals, quick complete/reopen toggle, filtering, and confirmation-guarded deletion.
+- **Expenses Manager Module (`/expenses`)** under `src/app/features/expenses/`:
+  - Additive SQLite schema migration v3 (`003_expenses_module_schema`) creating user-scoped `expense_categories` and `expenses` tables (`amount > 0` check constraint and relational indexes).
+  - Automatic seeding of 8 default categories per user, custom category creation with badge colors, live category breakdown visualization, `AppCurrencyPipe` (`ubaCurrency`) / `AppDatePipe` (`ubaDate`) formatting, and formula-safe RFC 4180 CSV export via `FileTransferService`.
+- **Dashboard & Shell Integration**: Registered both modules via `provideTodosModule()` / `provideExpensesModule()` in `app.config.ts`, lazy routes behind `authGuard` in `app.routes.ts`, sidebar navigation icons (`list-checks`, `wallet`), and live Dashboard KPI cards (**Open To-Dos** and **This Month Expenses**).
+- **Documentation & Tests**: Added [docs/APPLICATION_GUIDE.md](./docs/APPLICATION_GUIDE.md), updated [docs/DATABASE.md](./docs/DATABASE.md) and [README.md](./README.md), and added module unit/integration tests in `todos.spec.ts` and `expenses.spec.ts`.
+
 ## [0.9.0] - Phase 9: Final Quality Assurance
 
 ### Added & Verified

@@ -2,6 +2,21 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.3.0] - Phase 3: Offline Architecture
+
+### Added
+
+- Installed `sql.js@1.17.0`, `@types/sql.js@1.16.1`, and `@angular/service-worker@22.3.3` (matching `@angular/core@22.3.3`).
+- Platform detection (`PlatformService`) identifying `web`, `electron`, and `android` runtimes and storage/crypto capabilities.
+- Live network connectivity monitoring (`ConnectivityService`) and Web Service Worker cache status tracking (`WebCacheService`).
+- Configured Web offline asset caching (`ngsw-config.json`, `provideServiceWorker` in `app.config.ts`, local bundling of `sql-wasm*.wasm` under `assets/wasm/`).
+- Platform-agnostic database contracts (`DatabaseAdapter`, `DATABASE_ADAPTER`, `DATABASE_MIGRATIONS`) and `WebSqliteAdapter` (`sql.js` WASM + `IndexedDbBinaryStore` / `MemoryBinaryStore`).
+- Versioned, checksum-verified, non-destructive `MigrationRunnerService` with initial schema migration `001_initial_core_schema` creating all 7 core tables (`users`, `user_profiles`, `app_settings`, `app_metadata`, `database_migrations`, `login_attempts`, `audit_logs`).
+- High-level `DatabaseService` supporting create, open, close, validate, `PRAGMA integrity_check` + `PRAGMA foreign_key_check`, SHA-256 checksummed JSON backup/restore, and raw SQLite binary export/import.
+- Parameterized repository layer (`BaseRepository`, `AppSettingsRepository`, `AppMetadataRepository`, `AuditLogRepository`, `UsersRepository`, `LoginAttemptsRepository`).
+- Live Online/Offline and DB status badges in `HeaderComponent` and interactive database diagnostics in `ShellOverviewPage`.
+- Unit and integration tests in `platform-and-offline.spec.ts` and `database-integration.spec.ts`.
+
 ## [0.2.0] - Phase 2: Shared Application Foundation
 
 ### Added

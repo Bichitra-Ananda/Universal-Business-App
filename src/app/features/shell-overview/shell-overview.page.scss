@@ -21,6 +21,29 @@
   gap: var(--uba-space-2);
 }
 
+.uba-overview__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--uba-space-3);
+  margin: var(--uba-space-4) 0 0;
+  padding-top: var(--uba-space-4);
+  border-top: 1px solid var(--uba-border-subtle);
+
+  dt {
+    font-size: var(--uba-text-xs);
+    color: var(--uba-text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: var(--uba-text-sm);
+    color: var(--uba-text-primary);
+    word-break: break-word;
+  }
+}
+
 .uba-overview__form {
   display: flex;
   flex-direction: column;

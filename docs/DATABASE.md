@@ -1,34 +1,29 @@
-# Database Architecture (Design Specification)
+# Database Architecture
 
-> Status: Planned for implementation in **Phase 3** (Web adapter & migrations), **Phase 7** (Electron SQLite), and **Phase 8** (Capacitor Android SQLite).
+> Status: **Core contracts, Web SQLite WASM + IndexedDB adapter, initial 7-table schema, repositories, and backup/restore implemented in Phase 3.** Desktop (`electron/`, Phase 7) and Android (`android/`, Phase 8) adapters will implement the same `DatabaseAdapter` contract.
 
-## Design Goals
+## Implemented Layering
 
-- **Common Repository Contract**: Application services interact only with TypeScript repository and database adapter interfaces under `src/app/core/database/`.
-- **Platform Adapters**:
-  - **Web**: SQLite WASM / IndexedDB-backed local storage.
-  - **Windows Desktop**: Native SQLite inside Electron's main process, exposed strictly through typed IPC methods (never raw SQL strings from the renderer).
-  - **Android**: Native SQLite via a maintained Capacitor SQLite plugin.
-- **Safety Guarantees**:
-  - Parameterized queries only — no string concatenation with user input.
-  - Explicit transactions for multi-step mutations and migrations.
-  - Non-destructive forward migrations tracked in `database_migrations` with schema versioning.
-  - Foreign keys, unique constraints, indexes, `created_at`, and `updated_at` timestamps on domain tables.
+- **Interface Contract (`src/app/core/database/database-adapter.interface.ts`)**: `DatabaseAdapter` and `DATABASE_ADAPTER` DI token. Angular UI components never access SQLite or IndexedDB directly.
+- **Web Implementation (`src/app/core/database/adapters/web-sqlite.adapter.ts`)**: Uses `sql.js` (SQLite compiled to WebAssembly) with `PRAGMA foreign_keys = ON`, savepoint-capable nested transactions, serialized top-level transaction queue, and durable binary persistence via `IndexedDbBinaryStore` (with `MemoryBinaryStore` fallback for Node/Vitest tests).
+- **Migrations (`src/app/core/database/migrations/`)**: `MigrationRunnerService` executes `INITIAL_CORE_MIGRATIONS` plus any future module migrations provided via the `DATABASE_MIGRATIONS` multi-provider token inside transactions, recording SHA-256 SQL checksums in `database_migrations`.
+- **Lifecycle & Maintenance (`src/app/core/database/database.service.ts`)**: Provides `checkDatabaseExists`, `createDatabase`, `openDatabase`, `initializeDatabase`, `closeDatabase`, `validateDatabase`, `checkIntegrity` (`PRAGMA integrity_check` + `PRAGMA foreign_key_check`), `backupDatabase` (SHA-256 checksummed JSON envelope), `restoreDatabase`, `exportDatabase`, and `importDatabase`.
 
-## Initial Schema Tables (Phase 3)
+## Initial Schema Tables (`001_initial_core_schema`)
 
-1. `users` — Local account identifiers, password hashes/salts/params, account status, lockout state.
-2. `user_profiles` — Display name, business role/details, contact preferences linked to `users`.
-3. `app_settings` — Theme, date format, currency format, backup preferences.
-4. `app_metadata` — App version, installation ID, database UUID, format metadata.
-5. `database_migrations` — Applied migration version, name, checksum, and timestamp.
-6. `login_attempts` — Timestamped authentication attempts for lockout policy and auditing.
-7. `audit_logs` — Security-relevant local actions (account creation, password change, backup/restore).
+1. `users` — Primary key (`id`), unique `user_id`, password hash/algorithm, role, active flag, failed attempt counter, lockout timestamp, login/created/updated timestamps.
+2. `user_profiles` — Primary key (`id`), unique FK `user_pk_id -> users(id) ON DELETE CASCADE`, display name, business name, email, phone, job title, timestamps.
+3. `app_settings` — Primary key (`key`), typed string value, optional FK `updated_by_user_id -> users(id) ON DELETE SET NULL`, timestamps.
+4. `app_metadata` — Primary key (`key`), value, timestamps (`app_name`, `app_version`, `created_at`, `database_uuid`).
+5. `database_migrations` — Primary key (`version`), unique `name`, `checksum`, `applied_at`.
+6. `login_attempts` — Auto-incrementing PK (`id`), `user_identifier`, `success`, `failure_reason`, `platform`, `attempted_at`, `created_at`, indexed on `(user_identifier, attempted_at DESC)`.
+7. `audit_logs` — Auto-incrementing PK (`id`), optional FK `actor_user_id -> users(id) ON DELETE SET NULL`, `action`, `entity_type`, `entity_id`, `details_json`, `created_at`, indexed by actor and action.
 
-## Lifecycle & Maintenance Operations
+## Parameterized Repositories (`src/app/core/database/repositories/`)
 
-The database service layer will provide:
-
-- Create, open, close, initialize, and validate database
-- Versioned migration runner and integrity verification (`PRAGMA integrity_check` on SQLite)
-- Local backup, restore, export, and import workflows with verification before replacing active data
+- `BaseRepository`
+- `AppSettingsRepository`
+- `AppMetadataRepository`
+- `AuditLogRepository`
+- `UsersRepository`
+- `LoginAttemptsRepository`

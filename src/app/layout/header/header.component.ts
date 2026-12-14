@@ -1,4 +1,6 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, computed, inject, output } from '@angular/core';
+import { DatabaseService } from '@core/database/database.service';
+import { ConnectivityService } from '@core/offline/connectivity.service';
 import { LoadingService } from '@core/services/loading.service';
 import { ThemeService } from '@core/services/theme.service';
 import { environment } from '@env/environment';
@@ -7,8 +9,8 @@ import { IconComponent } from '@shared/components/icon/icon.component';
 import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/loading-indicator.component';
 
 /**
- * Persistent top application bar containing mobile menu toggle, workspace status,
- * global loading indicator, and theme switcher.
+ * Persistent top application bar displaying navigation toggle, live offline/online
+ * indicator, database status badge, global loading indicator, and theme switcher.
  */
 @Component({
   selector: 'uba-header',
@@ -27,7 +29,17 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
         </button>
 
         <span class="uba-header__title">{{ appName }}</span>
-        <span class="uba-badge uba-badge--neutral">Foundation</span>
+
+        <span
+          class="uba-badge"
+          [class.uba-badge--success]="connectivity.isOnline()"
+          [class.uba-badge--warning]="connectivity.isOffline()"
+          title="Host network status (core functionality works offline)"
+        >
+          {{ connectivity.isOnline() ? 'Online' : 'Offline Mode' }}
+        </span>
+
+        <span class="uba-badge" [class]="dbBadgeClass()"> DB: {{ databaseService.status() }} </span>
       </div>
 
       <div class="uba-header__right">
@@ -52,7 +64,22 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
 export class HeaderComponent {
   protected readonly themeService = inject(ThemeService);
   protected readonly loadingService = inject(LoadingService);
+  protected readonly connectivity = inject(ConnectivityService);
+  protected readonly databaseService = inject(DatabaseService);
   protected readonly appName = environment.appName;
+
+  protected readonly dbBadgeClass = computed(() => {
+    switch (this.databaseService.status()) {
+      case 'ready':
+        return 'uba-badge uba-badge--success';
+      case 'error':
+        return 'uba-badge uba-badge--danger';
+      case 'opening':
+        return 'uba-badge uba-badge--primary';
+      default:
+        return 'uba-badge uba-badge--neutral';
+    }
+  });
 
   readonly menuClicked = output<void>();
 }

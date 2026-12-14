@@ -1,7 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DatabaseBackupEnvelope } from '@core/database/database.model';
+import { DatabaseService } from '@core/database/database.service';
 import { LogEntry, LogLevel } from '@core/logging/log.model';
 import { LoggerService } from '@core/logging/logger.service';
+import { ConnectivityService } from '@core/offline/connectivity.service';
+import { WebCacheService } from '@core/offline/web-cache.service';
+import { PlatformService } from '@core/platform/platform.service';
 import { ConfirmationDialogService } from '@core/services/confirmation-dialog.service';
 import { LoadingService } from '@core/services/loading.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -14,9 +19,8 @@ import { SelectComponent, SelectOption } from '@shared/components/select/select.
 import { TableColumn, TableComponent } from '@shared/components/table/table.component';
 
 /**
- * Phase 2 interactive overview page verifying the application shell,
- * reusable controls, reactive form validation, dialogs, notifications,
- * theme switching, loading tracker, and structured logger in one view.
+ * Interactive foundation overview page exercising Phase 2 shell controls
+ * and Phase 3 offline-first platform, database, migration, and backup capabilities.
  */
 @Component({
   selector: 'uba-shell-overview',
@@ -32,8 +36,8 @@ import { TableColumn, TableComponent } from '@shared/components/table/table.comp
   ],
   template: `
     <uba-page-layout
-      title="Shared Application Foundation"
-      subtitle="Phase 2 shell, reusable accessible UI components, error handling, and structured logging."
+      title="Offline-First Application Foundation"
+      subtitle="Phase 2 shared UI shell and Phase 3 local SQLite WASM + IndexedDB persistence layer."
     >
       <div page-actions class="uba-overview__actions">
         <uba-button variant="outline" size="sm" (clicked)="themeService.toggleTheme()">
@@ -43,6 +47,87 @@ import { TableColumn, TableComponent } from '@shared/components/table/table.comp
           Run Async Task
         </uba-button>
       </div>
+
+      <section class="uba-card">
+        <div class="uba-card__header">
+          <div>
+            <h2 class="uba-card__title">Offline &amp; Local Database Engine</h2>
+            <p class="uba-card__subtitle">
+              Platform: <strong>{{ platform.platform() }}</strong> · Asset Cache:
+              <strong>{{ webCache.status() }}</strong> · Network:
+              <strong>{{ connectivity.status() }}</strong>
+            </p>
+          </div>
+          <span
+            class="uba-badge"
+            [class]="databaseService.isReady() ? 'uba-badge--success' : 'uba-badge--neutral'"
+          >
+            {{ databaseService.status() }}
+          </span>
+        </div>
+
+        <div class="uba-overview__btn-group">
+          <uba-button
+            variant="primary"
+            size="sm"
+            [loading]="dbBusy()"
+            (clicked)="initializeLocalDatabase()"
+          >
+            {{ databaseService.databaseExists() ? 'Open & Verify DB' : 'Create & Initialize DB' }}
+          </uba-button>
+          <uba-button
+            variant="outline"
+            size="sm"
+            [disabled]="!databaseService.isReady() || dbBusy()"
+            (clicked)="runIntegrityCheck()"
+          >
+            Check Integrity
+          </uba-button>
+          <uba-button
+            variant="secondary"
+            size="sm"
+            [disabled]="!databaseService.isReady() || dbBusy()"
+            (clicked)="createMemoryBackup()"
+          >
+            Test Backup &amp; Restore
+          </uba-button>
+          <uba-button
+            variant="outline"
+            size="sm"
+            [disabled]="!databaseService.isReady() || dbBusy()"
+            (clicked)="closeLocalDatabase()"
+          >
+            Close DB
+          </uba-button>
+        </div>
+
+        @if (databaseService.healthReport(); as report) {
+          <dl class="uba-overview__metrics">
+            <div>
+              <dt>Adapter</dt>
+              <dd>{{ report.adapterName }}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{{ report.location }}</dd>
+            </div>
+            <div>
+              <dt>Schema Version</dt>
+              <dd>v{{ report.schemaVersion }} ({{ report.appliedMigrations }} migrations)</dd>
+            </div>
+            <div>
+              <dt>Integrity &amp; FK</dt>
+              <dd>
+                {{ report.integrityMessage }} / FK: {{ report.foreignKeysOk ? 'ok' : 'error' }}
+              </dd>
+            </div>
+            <div>
+              <dt>Size</dt>
+              <dd>{{ report.sizeBytes }} bytes</dd>
+            </div>
+          </dl>
+        }
+      </section>
 
       <div class="uba-overview__grid">
         <section class="uba-card">
@@ -149,16 +234,16 @@ import { TableColumn, TableComponent } from '@shared/components/table/table.comp
 
     <uba-dialog
       [open]="detailsDialogOpen()"
-      title="Foundation Architecture Status"
+      title="Offline Foundation Status"
       (closed)="detailsDialogOpen.set(false)"
     >
       <p>
-        Phase 2 provides the shared responsive shell, design tokens, light/dark themes, accessible
-        form and table primitives, global error boundary, and structured logger.
+        Phase 3 provides runtime platform detection, connectivity monitoring, Service Worker offline
+        asset caching, versioned SQLite migrations, and IndexedDB-backed local storage.
       </p>
       <p>
-        Local database storage (Phase 3) and offline authentication (Phase 4) will plug into this
-        shell via core dependency-injection interfaces.
+        Phase 4 will wire local Argon2id/secure password authentication, session management, and
+        protected routes onto this database foundation.
       </p>
 
       <div dialog-footer>
@@ -170,16 +255,21 @@ import { TableColumn, TableComponent } from '@shared/components/table/table.comp
   `,
   styleUrl: './shell-overview.page.scss',
 })
-export class ShellOverviewPage {
+export class ShellOverviewPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly confirmDialog = inject(ConfirmationDialogService);
   private readonly loadingService = inject(LoadingService);
+  protected readonly databaseService = inject(DatabaseService);
+  protected readonly platform = inject(PlatformService);
+  protected readonly connectivity = inject(ConnectivityService);
+  protected readonly webCache = inject(WebCacheService);
   protected readonly logger = inject(LoggerService);
   protected readonly notifications = inject(NotificationService);
   protected readonly themeService = inject(ThemeService);
 
   protected readonly detailsDialogOpen = signal(false);
   protected readonly taskBusy = signal(false);
+  protected readonly dbBusy = signal(false);
 
   protected readonly logFilterOptions: readonly SelectOption[] = [
     { label: 'All Levels (debug+)', value: 'debug' },
@@ -220,7 +310,65 @@ export class ShellOverviewPage {
     this.sampleForm.controls.logFilter.valueChanges.subscribe((value) => {
       this.selectedLogFilter.set(value);
     });
-    this.logger.info('ShellOverviewPage', 'Phase 2 foundation shell initialized');
+    this.logger.info('ShellOverviewPage', 'Offline foundation overview initialized');
+  }
+
+  async ngOnInit(): Promise<void> {
+    await this.databaseService.checkDatabaseExists();
+  }
+
+  protected async initializeLocalDatabase(): Promise<void> {
+    this.dbBusy.set(true);
+    try {
+      const report = await this.loadingService.track(
+        () => this.databaseService.initializeDatabase(),
+        'db-init',
+      );
+      this.notifications.success(
+        `SQLite schema v${report.schemaVersion} ready (${report.sizeBytes} bytes).`,
+        'Database Ready',
+      );
+    } finally {
+      this.dbBusy.set(false);
+    }
+  }
+
+  protected async runIntegrityCheck(): Promise<void> {
+    this.dbBusy.set(true);
+    try {
+      const report = await this.databaseService.validateDatabase();
+      if (report.integrityOk && report.foreignKeysOk) {
+        this.notifications.success('SQLite integrity_check and foreign_key_check passed.');
+      } else {
+        this.notifications.error(`Integrity check failed: ${report.integrityMessage}`);
+      }
+    } finally {
+      this.dbBusy.set(false);
+    }
+  }
+
+  protected async createMemoryBackup(): Promise<void> {
+    this.dbBusy.set(true);
+    try {
+      const backup: DatabaseBackupEnvelope = await this.databaseService.backupDatabase();
+      const restored = await this.databaseService.restoreDatabase(backup);
+      this.notifications.success(
+        `Verified SHA-256 backup (${backup.byteLength} bytes) & restored schema v${restored.schemaVersion}.`,
+        'Backup Verified',
+      );
+    } finally {
+      this.dbBusy.set(false);
+    }
+  }
+
+  protected async closeLocalDatabase(): Promise<void> {
+    this.dbBusy.set(true);
+    try {
+      await this.databaseService.closeDatabase();
+      this.notifications.info('Local database connection closed cleanly.');
+    } finally {
+      this.dbBusy.set(false);
+    }
   }
 
   protected async runTrackedTask(): Promise<void> {
@@ -260,7 +408,6 @@ export class ShellOverviewPage {
     }
 
     const { operatorName, passcode } = this.sampleForm.getRawValue();
-    // Passcode intentionally passed under a redacted key to verify logger redaction.
     this.logger.info('ShellOverviewPage', 'Sample form validated', {
       operatorName,
       password: passcode,

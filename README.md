@@ -8,11 +8,10 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 2 — Shared Application Foundation** is complete:
+**Phase 3 — Offline Architecture** is complete:
 
-- Angular 22 standalone application (`universal-business-app`) with routing, SCSS design tokens, light/dark themes, and strict TypeScript (SSR disabled).
-- Responsive application shell (`SidebarComponent`, `HeaderComponent`, `PageLayoutComponent`, `AppShellComponent`) with accessible reusable UI components (`Button`, `Input`, `Select`, `Table`, `Dialog`, `ConfirmationDialog`, `ToastContainer`, `LoadingIndicator`, `StateMessage`).
-- Structured logging (`LoggerService` with sensitive-key redaction), centralized error handling (`GlobalErrorHandler`), and core UI state services.
+- Angular 22 standalone application (`universal-business-app`) with responsive UI shell, design tokens, light/dark themes, structured logging, and centralized error handling.
+- Offline-first foundation: `PlatformService`, `ConnectivityService`, `WebCacheService` (`ngsw-config.json` + local SQLite WASM assets), `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables (`users`, `user_profiles`, `app_settings`, `app_metadata`, `database_migrations`, `login_attempts`, `audit_logs`).
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 

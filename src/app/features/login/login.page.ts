@@ -77,7 +77,7 @@ export class LoginPage implements OnInit {
 
   protected readonly submitting = signal(false);
   protected readonly loginError = signal<string | null>(null);
-  private returnUrl = '/overview';
+  private returnUrl = '/dashboard';
 
   protected readonly form = this.fb.nonNullable.group({
     userId: ['', [Validators.required]],

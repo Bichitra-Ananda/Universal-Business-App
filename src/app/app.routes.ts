@@ -6,8 +6,8 @@ import { authGuard, databaseReadyGuard, guestOnlyGuard } from '@core/authenticat
  *
  * Public bootstrap: `/welcome`
  * Guest-only DB-protected routes: `/register`, `/login`
- * Authenticated routes: `/overview` (Phase 5 expands with `/dashboard`, `/profile`,
- * `/settings`, `/database-management`).
+ * Authenticated routes: `/dashboard`, `/profile`, `/settings`,
+ * `/database-management`, and `/overview`.
  */
 export const routes: Routes = [
   {
@@ -29,6 +29,29 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [databaseReadyGuard, guestOnlyGuard],
     loadComponent: () => import('@features/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadComponent: () => import('@features/dashboard/dashboard.page').then((m) => m.DashboardPage),
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('@features/profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () => import('@features/settings/settings.page').then((m) => m.SettingsPage),
+  },
+  {
+    path: 'database-management',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('@features/database-management/database-management.page').then(
+        (m) => m.DatabaseManagementPage,
+      ),
   },
   {
     path: 'overview',

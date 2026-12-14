@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ErrorStateService } from '@core/errors/error-state.service';
+import { BusinessModuleRegistryService } from '@core/modules/business-module-registry.service';
+import { AppPreferencesService } from '@core/services/app-preferences.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { ConfirmationDialogComponent } from '@shared/components/confirmation-dialog/confirmation-dialog.component';
 import { IconComponent } from '@shared/components/icon/icon.component';
@@ -65,6 +67,9 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
 })
 export class AppShellComponent {
   protected readonly errorState = inject(ErrorStateService);
+  // Eagerly initialized so persisted preferences and registered modules activate with the shell.
+  protected readonly preferences = inject(AppPreferencesService);
+  protected readonly moduleRegistry = inject(BusinessModuleRegistryService);
   protected readonly sidebarCollapsed = signal(false);
   protected readonly mobileMenuOpen = signal(false);
 

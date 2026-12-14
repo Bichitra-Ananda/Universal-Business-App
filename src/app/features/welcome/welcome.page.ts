@@ -130,8 +130,8 @@ import { IconComponent } from '@shared/components/icon/icon.component';
 
           <div class="uba-welcome__actions">
             @if (sessionService.isAuthenticated()) {
-              <uba-button variant="primary" (clicked)="goTo('/overview')">
-                Open Protected Workspace
+              <uba-button variant="primary" (clicked)="goTo('/dashboard')">
+                Open Dashboard
               </uba-button>
             } @else {
               <uba-button

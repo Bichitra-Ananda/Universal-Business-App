@@ -1,0 +1,57 @@
+@use 'mixins' as m;
+
+.uba-profile__summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--uba-space-3);
+  margin: 0;
+
+  @include m.respond-below('md') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  dt {
+    font-size: var(--uba-text-xs);
+    color: var(--uba-text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: var(--uba-text-sm);
+    color: var(--uba-text-primary);
+  }
+}
+
+.uba-profile__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uba-space-5);
+
+  @include m.respond-below('lg') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uba-profile__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uba-space-3);
+}
+
+.uba-profile__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--uba-space-2);
+}
+
+.uba-profile__alert {
+  padding: var(--uba-space-3);
+  border-radius: var(--uba-radius-md);
+  margin-bottom: var(--uba-space-3);
+  background: var(--uba-danger-subtle);
+  border: 1px solid var(--uba-danger-border);
+  color: var(--uba-danger);
+  font-size: var(--uba-text-sm);
+}

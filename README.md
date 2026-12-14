@@ -8,11 +8,12 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 4 — Authentication and Security** is complete:
+**Phase 5 — Dashboard and Settings** is complete:
 
-- Angular 22 standalone application (`universal-business-app`) with responsive UI shell, design tokens, light/dark themes, structured logging, and centralized error handling.
-- Offline-first database & caching: `PlatformService`, `ConnectivityService`, `WebCacheService` (`ngsw-config.json` + local SQLite WASM assets), `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables.
-- Local Authentication & Security: `PasswordHasherService` (Argon2id via `hash-wasm`), `AuthService` (registration, login, 5-attempt account lockout, password rotation, audit logging), in-memory `SessionService`, protected route guards (`databaseReadyGuard`, `authGuard`, `guestOnlyGuard`), and Welcome, Registration, and Login screens.
+- Angular 22 standalone application (`universal-business-app`) with responsive UI shell, design tokens, persisted light/dark themes, structured logging, and centralized error handling.
+- Offline-first database & caching: `PlatformService`, `ConnectivityService`, `WebCacheService`, `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables.
+- Local Authentication & Security: Argon2id password hashing (`hash-wasm`), `AuthService` (registration, login, 5-attempt lockout, password change, audit logs), in-memory `SessionService`, route guards, and Welcome / Registration / Login screens.
+- Workspace & Administration: Dashboard (`/dashboard`), User Profile (`/profile`), Settings (`/settings` with persisted theme, date, currency, and backup preferences), Database Management (`/database-management` with integrity check, SHA-256 backup/restore, and SQLite export/import), and `BusinessModuleRegistryService`.
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 

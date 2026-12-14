@@ -63,7 +63,7 @@ export const guestOnlyGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (sessionService.checkExpiration()) {
-    return router.createUrlTree(['/overview']);
+    return router.createUrlTree(['/dashboard']);
   }
 
   return true;

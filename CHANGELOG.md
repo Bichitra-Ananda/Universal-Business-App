@@ -2,6 +2,17 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.5.0] - Phase 5: Dashboard and Settings
+
+### Added
+
+- Implemented `AppPreferencesService` persisting theme, date format, currency code, logout confirmation, and backup reminder preferences in `app_settings`, with automatic synchronization to `ThemeService` when the database opens or restores.
+- Implemented `UserProfileService` (`loadCurrentProfile`, `updateCurrentProfile`), `FileTransferService`, and `BusinessModuleRegistryService` (`BUSINESS_MODULES` token for extensible future business modules).
+- Added shared formatting pipes: `AppDatePipe` (`ubaDate`), `AppCurrencyPipe` (`ubaCurrency`), and `FileSizePipe` (`ubaFileSize`).
+- Built Dashboard (`/dashboard`), User Profile (`/profile`), Settings (`/settings`), and Database Management (`/database-management`) feature screens with live integrity verification, backup download/restore, SQLite export/import, and error/audit reporting.
+- Updated `HeaderComponent` theme toggle to persist theme selections to `app_settings` and updated `NavigationService`, `app.routes.ts`, and `AppShellComponent`.
+- Added unit and integration tests in `preferences-and-profile.spec.ts` and `workspace-pages.spec.ts`.
+
 ## [0.4.0] - Phase 4: Authentication and Security
 
 ### Added

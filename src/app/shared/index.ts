@@ -8,3 +8,6 @@ export * from './components/select/select.component';
 export * from './components/state-message/state-message.component';
 export * from './components/table/table.component';
 export * from './components/toast-container/toast-container.component';
+export * from './pipes/app-currency.pipe';
+export * from './pipes/app-date.pipe';
+export * from './pipes/file-size.pipe';

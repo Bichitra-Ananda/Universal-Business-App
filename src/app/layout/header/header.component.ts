@@ -4,6 +4,7 @@ import { AuthService } from '@core/authentication/auth.service';
 import { SessionService } from '@core/authentication/session.service';
 import { DatabaseService } from '@core/database/database.service';
 import { ConnectivityService } from '@core/offline/connectivity.service';
+import { AppPreferencesService } from '@core/services/app-preferences.service';
 import { LoadingService } from '@core/services/loading.service';
 import { NotificationService } from '@core/services/notification.service';
 import { ThemeService } from '@core/services/theme.service';
@@ -62,7 +63,7 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
           variant="outline"
           size="sm"
           [ariaLabel]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
-          (clicked)="themeService.toggleTheme()"
+          (clicked)="toggleTheme()"
         >
           <uba-icon [name]="themeService.isDark() ? 'sun' : 'moon'" [size]="15" />
           <span>{{ themeService.isDark() ? 'Light' : 'Dark' }}</span>
@@ -74,6 +75,7 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
 })
 export class HeaderComponent {
   private readonly authService = inject(AuthService);
+  private readonly preferences = inject(AppPreferencesService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
 
@@ -98,6 +100,11 @@ export class HeaderComponent {
   });
 
   readonly menuClicked = output<void>();
+
+  protected async toggleTheme(): Promise<void> {
+    const nextTheme = this.themeService.isDark() ? 'light' : 'dark';
+    await this.preferences.savePreferences({ theme: nextTheme });
+  }
 
   protected async logout(): Promise<void> {
     await this.authService.logout();

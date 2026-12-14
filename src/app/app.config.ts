@@ -1,14 +1,18 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { GlobalErrorHandler } from '@core/errors/global-error-handler';
 import { routes } from './app.routes';
 
 /**
  * Root Angular application configuration.
  *
- * Registers global browser error listeners and standalone router providers.
- * Platform-specific database, security, and logging providers will be wired
- * here in Phases 2–4 via dependency injection tokens.
+ * Registers global browser error listeners, the centralized `GlobalErrorHandler`,
+ * and the lazy-loaded standalone router configuration.
  */
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes)],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
+  ],
 };

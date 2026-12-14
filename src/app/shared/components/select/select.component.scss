@@ -1,0 +1,56 @@
+.uba-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uba-space-1);
+}
+
+.uba-field__label {
+  font-size: var(--uba-text-sm);
+  font-weight: 500;
+  color: var(--uba-text-primary);
+}
+
+.uba-field__required {
+  color: var(--uba-danger);
+  margin-left: 2px;
+}
+
+.uba-select {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+  font-size: var(--uba-text-sm);
+  color: var(--uba-text-primary);
+  background-color: var(--uba-bg-surface);
+  border: 1px solid var(--uba-border-strong);
+  border-radius: var(--uba-radius-md);
+
+  &:focus {
+    outline: none;
+    border-color: var(--uba-primary);
+    box-shadow: 0 0 0 2px var(--uba-primary-subtle);
+  }
+
+  &:disabled {
+    background-color: var(--uba-bg-surface-subtle);
+    color: var(--uba-text-muted);
+    cursor: not-allowed;
+  }
+}
+
+.uba-field--error .uba-select {
+  border-color: var(--uba-danger);
+}
+
+.uba-field__hint {
+  margin: 0;
+  font-size: var(--uba-text-xs);
+  color: var(--uba-text-muted);
+}
+
+.uba-field__error {
+  margin: 0;
+  font-size: var(--uba-text-xs);
+  color: var(--uba-danger);
+  font-weight: 500;
+}

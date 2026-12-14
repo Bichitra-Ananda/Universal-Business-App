@@ -1,0 +1,53 @@
+// Design tokens for Universal Business App.
+// Breakpoints, spacing, typography, radii, and z-index layers.
+
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 960px;
+$breakpoint-xl: 1280px;
+
+:root {
+  // Typography
+  --uba-font-sans:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --uba-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  --uba-text-xs: 0.75rem;
+  --uba-text-sm: 0.875rem;
+  --uba-text-base: 0.9375rem;
+  --uba-text-lg: 1.125rem;
+  --uba-text-xl: 1.25rem;
+  --uba-text-2xl: 1.5rem;
+
+  // Spacing scale (4px base unit)
+  --uba-space-1: 0.25rem;
+  --uba-space-2: 0.5rem;
+  --uba-space-3: 0.75rem;
+  --uba-space-4: 1rem;
+  --uba-space-5: 1.25rem;
+  --uba-space-6: 1.5rem;
+  --uba-space-8: 2rem;
+  --uba-space-10: 2.5rem;
+
+  // Radii
+  --uba-radius-sm: 4px;
+  --uba-radius-md: 6px;
+  --uba-radius-lg: 10px;
+  --uba-radius-full: 9999px;
+
+  // Layout dimensions
+  --uba-sidebar-width: 248px;
+  --uba-sidebar-collapsed-width: 68px;
+  --uba-header-height: 56px;
+  --uba-content-max-width: 1280px;
+
+  // Z-index layers
+  --uba-z-sidebar: 30;
+  --uba-z-header: 20;
+  --uba-z-backdrop: 40;
+  --uba-z-dialog: 50;
+  --uba-z-toast: 60;
+
+  // Subtle functional transitions
+  --uba-transition-fast: 150ms ease;
+}

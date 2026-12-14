@@ -1,0 +1,117 @@
+// Light and dark color themes for Universal Business App.
+// Palette favors high contrast, neutral surfaces, and disciplined semantic accents.
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  // Surfaces
+  --uba-bg-app: #f4f6f8;
+  --uba-bg-surface: #ffffff;
+  --uba-bg-surface-subtle: #f8fafc;
+  --uba-bg-surface-hover: #f1f5f9;
+  --uba-bg-sidebar: #0f172a;
+  --uba-bg-sidebar-hover: #1e293b;
+  --uba-bg-sidebar-active: #1d4ed8;
+  --uba-bg-backdrop: rgba(15, 23, 42, 0.5);
+
+  // Borders
+  --uba-border-subtle: #e2e8f0;
+  --uba-border-strong: #cbd5e1;
+  --uba-border-sidebar: #1e293b;
+
+  // Text
+  --uba-text-primary: #0f172a;
+  --uba-text-secondary: #475569;
+  --uba-text-muted: #64748b;
+  --uba-text-inverse: #ffffff;
+  --uba-text-sidebar: #cbd5e1;
+  --uba-text-sidebar-active: #ffffff;
+
+  // Brand / Primary action
+  --uba-primary: #1d4ed8;
+  --uba-primary-hover: #1e40af;
+  --uba-primary-subtle: #eff6ff;
+  --uba-primary-border: #bfdbfe;
+
+  // Semantic tones
+  --uba-success: #15803d;
+  --uba-success-subtle: #f0fdf4;
+  --uba-success-border: #bbf7d0;
+
+  --uba-warning: #b45309;
+  --uba-warning-subtle: #fffbeb;
+  --uba-warning-border: #fde68a;
+
+  --uba-danger: #b91c1c;
+  --uba-danger-hover: #991b1b;
+  --uba-danger-subtle: #fef2f2;
+  --uba-danger-border: #fecaca;
+
+  --uba-info: #0369a1;
+  --uba-info-subtle: #f0f9ff;
+  --uba-info-border: #bae6fd;
+
+  // Focus & Shadows
+  --uba-focus-ring: #2563eb;
+  --uba-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --uba-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --uba-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  // Surfaces
+  --uba-bg-app: #0b1120;
+  --uba-bg-surface: #111827;
+  --uba-bg-surface-subtle: #1e293b;
+  --uba-bg-surface-hover: #263244;
+  --uba-bg-sidebar: #090d16;
+  --uba-bg-sidebar-hover: #172033;
+  --uba-bg-sidebar-active: #2563eb;
+  --uba-bg-backdrop: rgba(2, 6, 23, 0.72);
+
+  // Borders
+  --uba-border-subtle: #1f2937;
+  --uba-border-strong: #334155;
+  --uba-border-sidebar: #172033;
+
+  // Text
+  --uba-text-primary: #f1f5f9;
+  --uba-text-secondary: #cbd5e1;
+  --uba-text-muted: #94a3b8;
+  --uba-text-inverse: #ffffff;
+  --uba-text-sidebar: #94a3b8;
+  --uba-text-sidebar-active: #ffffff;
+
+  // Brand / Primary action
+  --uba-primary: #3b82f6;
+  --uba-primary-hover: #2563eb;
+  --uba-primary-subtle: rgba(59, 130, 246, 0.14);
+  --uba-primary-border: rgba(59, 130, 246, 0.35);
+
+  // Semantic tones
+  --uba-success: #4ade80;
+  --uba-success-subtle: rgba(34, 197, 94, 0.12);
+  --uba-success-border: rgba(74, 222, 128, 0.3);
+
+  --uba-warning: #fbbf24;
+  --uba-warning-subtle: rgba(245, 158, 11, 0.12);
+  --uba-warning-border: rgba(251, 191, 36, 0.3);
+
+  --uba-danger: #f87171;
+  --uba-danger-hover: #dc2626;
+  --uba-danger-subtle: rgba(239, 68, 68, 0.12);
+  --uba-danger-border: rgba(248, 113, 113, 0.32);
+
+  --uba-info: #38bdf8;
+  --uba-info-subtle: rgba(14, 165, 233, 0.12);
+  --uba-info-border: rgba(56, 189, 248, 0.3);
+
+  // Focus & Shadows
+  --uba-focus-ring: #60a5fa;
+  --uba-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --uba-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --uba-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+}

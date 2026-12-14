@@ -1,24 +1,15 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { environment } from '@env/environment';
+import { Component } from '@angular/core';
+import { AppShellComponent } from '@layout/app-shell/app-shell.component';
 
 /**
  * Root standalone application component.
  *
- * Hosts the top-level router outlet. Application chrome (sidebar, header,
- * notifications, and theme switching) will be mounted through the layout
- * shell in Phase 2.
+ * Mounts the shared responsive application shell (`AppShellComponent`).
  */
 @Component({
-  imports: [RouterOutlet],
+  imports: [AppShellComponent],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {
-  /** Application display title sourced from compile-time environment metadata. */
-  protected readonly title = signal(environment.appName);
-
-  /** Semantic application version sourced from compile-time environment metadata. */
-  protected readonly version = signal(environment.appVersion);
-}
+export class App {}

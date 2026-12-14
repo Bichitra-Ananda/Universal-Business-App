@@ -1,0 +1,34 @@
+@use 'mixins' as m;
+
+.uba-overview__actions {
+  display: flex;
+  gap: var(--uba-space-2);
+}
+
+.uba-overview__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uba-space-5);
+
+  @include m.respond-below('lg') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uba-overview__btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uba-space-2);
+}
+
+.uba-overview__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uba-space-3);
+}
+
+.uba-overview__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--uba-space-1);
+}

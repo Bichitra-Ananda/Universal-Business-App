@@ -1,0 +1,115 @@
+:host {
+  display: inline-block;
+}
+
+.uba-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uba-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--uba-radius-md);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--uba-transition-fast),
+    border-color var(--uba-transition-fast),
+    color var(--uba-transition-fast);
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--full {
+    width: 100%;
+  }
+
+  &--sm {
+    padding: 0.35rem 0.7rem;
+    font-size: var(--uba-text-xs);
+    min-height: 30px;
+  }
+
+  &--md {
+    padding: 0.5rem 0.95rem;
+    font-size: var(--uba-text-sm);
+    min-height: 38px;
+  }
+
+  &--lg {
+    padding: 0.65rem 1.25rem;
+    font-size: var(--uba-text-base);
+    min-height: 44px;
+  }
+
+  &--primary {
+    background-color: var(--uba-primary);
+    color: var(--uba-text-inverse);
+
+    &:hover:not(:disabled) {
+      background-color: var(--uba-primary-hover);
+    }
+  }
+
+  &--secondary {
+    background-color: var(--uba-bg-surface-subtle);
+    border-color: var(--uba-border-strong);
+    color: var(--uba-text-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--uba-bg-surface-hover);
+    }
+  }
+
+  &--outline {
+    background-color: transparent;
+    border-color: var(--uba-border-strong);
+    color: var(--uba-text-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--uba-bg-surface-hover);
+    }
+  }
+
+  &--ghost {
+    background-color: transparent;
+    color: var(--uba-text-secondary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--uba-bg-surface-hover);
+      color: var(--uba-text-primary);
+    }
+  }
+
+  &--danger {
+    background-color: var(--uba-danger);
+    color: var(--uba-text-inverse);
+
+    &:hover:not(:disabled) {
+      background-color: var(--uba-danger-hover);
+    }
+  }
+}
+
+.uba-btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uba-space-2);
+}
+
+.uba-btn__spinner {
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: uba-spin 0.65s linear infinite;
+}
+
+@keyframes uba-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

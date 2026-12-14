@@ -1,0 +1,75 @@
+.uba-table-shell {
+  border: 1px solid var(--uba-border-subtle);
+  border-radius: var(--uba-radius-lg);
+  background-color: var(--uba-bg-surface);
+}
+
+.uba-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--uba-border-subtle);
+  border-radius: var(--uba-radius-lg);
+  background-color: var(--uba-bg-surface);
+}
+
+.uba-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--uba-text-sm);
+  text-align: left;
+
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--uba-border-subtle);
+    vertical-align: middle;
+  }
+
+  thead th {
+    background-color: var(--uba-bg-surface-subtle);
+    font-weight: 600;
+    color: var(--uba-text-secondary);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.uba-table__row--clickable {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--uba-bg-surface-hover);
+  }
+}
+
+.uba-table__cell--left {
+  text-align: left;
+}
+
+.uba-table__cell--center {
+  text-align: center;
+}
+
+.uba-table__cell--right {
+  text-align: right;
+}
+
+.uba-table__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--uba-space-1);
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--uba-text-primary);
+  }
+}

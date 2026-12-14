@@ -8,11 +8,11 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 1 — Project Foundation** is complete:
+**Phase 2 — Shared Application Foundation** is complete:
 
-- Angular 22 standalone application (`universal-business-app`) with routing, SCSS, and strict TypeScript (SSR disabled).
-- Path aliases (`@app/*`, `@core/*`, `@shared/*`, `@features/*`, `@layout/*`, `@env/*`) and environment file replacements configured.
-- Initial project documentation established under `docs/`.
+- Angular 22 standalone application (`universal-business-app`) with routing, SCSS design tokens, light/dark themes, and strict TypeScript (SSR disabled).
+- Responsive application shell (`SidebarComponent`, `HeaderComponent`, `PageLayoutComponent`, `AppShellComponent`) with accessible reusable UI components (`Button`, `Input`, `Select`, `Table`, `Dialog`, `ConfirmationDialog`, `ToastContainer`, `LoadingIndicator`, `StateMessage`).
+- Structured logging (`LoggerService` with sensitive-key redaction), centralized error handling (`GlobalErrorHandler`), and core UI state services.
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 

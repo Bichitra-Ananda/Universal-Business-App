@@ -57,10 +57,14 @@ describe('Authentication & Welcome Feature Pages', () => {
     expect(createBtn).toBeTruthy();
     createBtn!.click();
 
-    await new Promise<void>((resolve) => setTimeout(resolve, 150));
+    await vi.waitFor(
+      () => {
+        expect(dbService.isReady()).toBe(true);
+      },
+      { timeout: 5000 },
+    );
     fixture.detectChanges();
 
-    expect(dbService.isReady()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Database: ready');
   });
 

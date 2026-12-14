@@ -2,20 +2,21 @@
 
 Universal Business App operates with zero internet connectivity for all core workflows.
 
-## Four Implemented Offline Pillars
+## Four Distinct Offline Pillars
 
-1. **Offline Application Assets (`ngsw-config.json`, `WebCacheService`)**
-   - Production Web builds include Angular Service Worker (`ngsw-worker.js`) configured in `ngsw-config.json` to prefetch HTML, JS, CSS, and local SQLite WASM binaries (`assets/wasm/sql-wasm*.wasm`).
-   - `WebCacheService` monitors `SwUpdate` version readiness and safely checks for updates without blocking offline execution.
-   - Windows (Electron) and Android (Capacitor) will bundle all assets locally inside their native installers.
-2. **Offline Application Data (`DatabaseService` + Repositories)**
-   - Settings, metadata, audit logs, users, profiles, and future business modules read and write exclusively through local repositories.
-3. **Offline Database Storage (`WebSqliteAdapter` + `IndexedDbBinaryStore`)**
-   - On Web, SQLite executes locally in WASM and persists full database binary snapshots to browser IndexedDB (`uba_offline_storage`).
-   - Backup/restore (`DatabaseBackupEnvelope` with SHA-256 verification) and binary export/import operate without any server.
-4. **Offline Authentication (Phase 4)**
-   - Local registration, password verification, lockout enforcement, and session management will run locally against the `users`, `user_profiles`, and `login_attempts` tables.
+1. **Offline Application Assets (Web PWA)**
+   - Configured in `ngsw-config.json` and `app.config.ts` (`provideServiceWorker` with `registerImmediately`).
+   - Precaches `index.html`, `manifest.webmanifest`, JS/CSS chunks, SVG/PNG icons (`public/icons/`), and local SQLite WASM binaries (`assets/wasm/sql-wasm*.wasm`), plus `navigationUrls` fallback for deep offline SPA routes.
+   - `PwaInstallService` captures `beforeinstallprompt` for standalone installation, and `WebCacheService` monitors `SwUpdate` version readiness.
+   - Windows (Phase 7) and Android (Phase 8) bundle assets directly inside the native app package.
+2. **Offline Application Data**
+   - User profiles, persisted preferences (`app_settings`), metadata (`app_metadata`), and audit logs (`audit_logs`) live locally in SQLite.
+3. **Offline Database Storage**
+   - **Web**: `WebSqliteAdapter` (`sql.js` WASM) flushes full SQLite images to browser `IndexedDB` (`IndexedDbBinaryStore`).
+   - Backup/restore (`.uba-backup.json` with SHA-256 checksum) and `.sqlite` export/import operate completely via local files.
+4. **Offline Authentication**
+   - Registration, Argon2id verification, lockout enforcement, in-memory session lifecycle, and password rotation run strictly against the local `users` table without any external server.
 
-## Connectivity Detection (`ConnectivityService`)
+## Connectivity Detection
 
-`ConnectivityService` tracks `navigator.onLine` and host `online` / `offline` events reactively to display live status badges in the shell header without restricting any local database operation when offline.
+`ConnectivityService` tracks `navigator.onLine` and browser `online`/`offline` events to display live status badges without blocking any local operation when offline.

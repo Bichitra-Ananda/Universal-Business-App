@@ -8,29 +8,30 @@ Offline-first, modular business management application built from a single Angul
 
 ## Current Status
 
-**Phase 5 — Dashboard and Settings** is complete:
+**Phase 6 — Web Application (PWA)** is complete:
 
 - Angular 22 standalone application (`universal-business-app`) with responsive UI shell, design tokens, persisted light/dark themes, structured logging, and centralized error handling.
-- Offline-first database & caching: `PlatformService`, `ConnectivityService`, `WebCacheService`, `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables.
+- Offline-first database & PWA: `PlatformService`, `ConnectivityService`, `PwaInstallService`, `WebCacheService` (`ngsw-config.json`, `manifest.webmanifest`, precached icons & SQLite WASM assets), `DatabaseService`, `MigrationRunnerService`, `WebSqliteAdapter` (`sql.js` + `IndexedDbBinaryStore`), and parameterized repositories for all 7 core tables.
 - Local Authentication & Security: Argon2id password hashing (`hash-wasm`), `AuthService` (registration, login, 5-attempt lockout, password change, audit logs), in-memory `SessionService`, route guards, and Welcome / Registration / Login screens.
-- Workspace & Administration: Dashboard (`/dashboard`), User Profile (`/profile`), Settings (`/settings` with persisted theme, date, currency, and backup preferences), Database Management (`/database-management` with integrity check, SHA-256 backup/restore, and SQLite export/import), and `BusinessModuleRegistryService`.
+- Workspace & Administration: Dashboard (`/dashboard`), User Profile (`/profile`), Settings (`/settings`), Database Management (`/database-management`), and automated headless Chrome offline PWA E2E verification (`npm run test:web-e2e`).
 
 See [CHANGELOG.md](./CHANGELOG.md) for phase-by-phase progress.
 
 ## Technology Stack
 
 - **Frontend**: Angular 22, TypeScript, Standalone Components, Angular Router, Reactive Forms, SCSS, RxJS
-- **Testing**: Vitest (`ng test`)
+- **Testing**: Vitest (`ng test`) + Headless Chrome E2E (`npm run test:web-e2e`)
 - **Desktop (Planned — Phase 7)**: Electron, secure preload IPC, SQLite, NSIS installer
 - **Mobile (Planned — Phase 8)**: Capacitor, Android SDK, native SQLite
 
 ## Quick Commands
 
 ```powershell
-npm start          # Start local Angular dev server (http://localhost:4200/)
-npm run build      # Production build (dist/universal-business-app)
-npm test           # Run unit tests via Vitest
-npm run typecheck  # Run strict TypeScript typechecking
+npm start            # Start local Angular dev server (http://localhost:4200/)
+npm run build        # Production PWA build (dist/universal-business-app/browser)
+npm test             # Run unit and integration tests via Vitest
+npm run test:web-e2e # Run production PWA offline tests in headless Chrome
+npm run typecheck    # Run strict TypeScript typechecking
 ```
 
 ## Documentation Index

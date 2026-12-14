@@ -4,6 +4,8 @@ import { AuthService } from '@core/authentication/auth.service';
 import { SessionService } from '@core/authentication/session.service';
 import { DatabaseService } from '@core/database/database.service';
 import { ConnectivityService } from '@core/offline/connectivity.service';
+import { PwaInstallService } from '@core/offline/pwa-install.service';
+import { WebCacheService } from '@core/offline/web-cache.service';
 import { AppPreferencesService } from '@core/services/app-preferences.service';
 import { LoadingService } from '@core/services/loading.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -52,6 +54,18 @@ import { LoadingIndicatorComponent } from '@shared/components/loading-indicator/
           <uba-loading-indicator mode="inline" size="sm" label="Working..." />
         }
 
+        @if (webCache.updateAvailable()) {
+          <uba-button variant="primary" size="sm" (clicked)="webCache.reloadToApplyUpdate()">
+            Update Ready
+          </uba-button>
+        }
+
+        @if (pwaInstall.canInstall()) {
+          <uba-button variant="secondary" size="sm" (clicked)="installApp()">
+            Install App
+          </uba-button>
+        }
+
         @if (sessionService.session(); as activeSession) {
           <span class="uba-badge uba-badge--primary">
             {{ activeSession.displayName }}
@@ -82,6 +96,8 @@ export class HeaderComponent {
   protected readonly themeService = inject(ThemeService);
   protected readonly loadingService = inject(LoadingService);
   protected readonly connectivity = inject(ConnectivityService);
+  protected readonly webCache = inject(WebCacheService);
+  protected readonly pwaInstall = inject(PwaInstallService);
   protected readonly databaseService = inject(DatabaseService);
   protected readonly sessionService = inject(SessionService);
   protected readonly appName = environment.appName;
@@ -100,6 +116,13 @@ export class HeaderComponent {
   });
 
   readonly menuClicked = output<void>();
+
+  protected async installApp(): Promise<void> {
+    const outcome = await this.pwaInstall.promptInstall();
+    if (outcome === 'accepted') {
+      this.notifications.success('Application installation started.', 'PWA Install');
+    }
+  }
 
   protected async toggleTheme(): Promise<void> {
     const nextTheme = this.themeService.isDark() ? 'light' : 'dark';

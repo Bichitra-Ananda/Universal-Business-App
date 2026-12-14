@@ -28,6 +28,7 @@ export * from './navigation/navigation.model';
 export * from './navigation/navigation.service';
 export * from './offline/connectivity.model';
 export * from './offline/connectivity.service';
+export * from './offline/pwa-install.service';
 export * from './offline/web-cache.service';
 export * from './platform/platform.model';
 export * from './platform/platform.service';

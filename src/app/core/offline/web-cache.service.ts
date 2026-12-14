@@ -1,4 +1,5 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { Subscription } from 'rxjs';
 import { LoggerService } from '../logging/logger.service';
@@ -13,6 +14,7 @@ import { OfflineCacheStatus } from './connectivity.model';
  */
 @Injectable({ providedIn: 'root' })
 export class WebCacheService {
+  private readonly document = inject(DOCUMENT);
   private readonly swUpdate = inject(SwUpdate, { optional: true });
   private readonly platformService = inject(PlatformService);
   private readonly logger = inject(LoggerService);
@@ -23,6 +25,9 @@ export class WebCacheService {
 
   /** Current offline asset cache status. */
   readonly status = this.statusSignal.asReadonly();
+
+  /** True when a newer Service Worker bundle has been downloaded and awaits reload. */
+  readonly updateAvailable = computed(() => this.statusSignal() === 'update-available');
 
   /** ISO-8601 timestamp of the most recent update check, if performed. */
   readonly lastCheckedAt = this.lastCheckedAtSignal.asReadonly();
@@ -75,6 +80,28 @@ export class WebCacheService {
       return false;
     }
     return this.swUpdate.activateUpdate();
+  }
+
+  /**
+   * Activates the pending Service Worker update and reloads the page to run the new version.
+   */
+  async reloadToApplyUpdate(): Promise<void> {
+    const activated = await this.activateUpdate();
+    if (activated) {
+      this.document.defaultView?.location.reload();
+    }
+  }
+
+  /**
+   * Checks whether `ngsw-worker.js` is actively controlling or registered in the browser.
+   */
+  async hasActiveRegistration(): Promise<boolean> {
+    const nav = this.document.defaultView?.navigator;
+    if (!nav || !('serviceWorker' in nav)) {
+      return false;
+    }
+    const reg = await nav.serviceWorker.getRegistration();
+    return Boolean(reg?.active);
   }
 
   private determineInitialStatus(): OfflineCacheStatus {

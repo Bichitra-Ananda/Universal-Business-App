@@ -2,6 +2,16 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.6.0] - Phase 6: Web Application (PWA & Offline Verification)
+
+### Added
+
+- Generated PWA icon assets (`public/icons/icon.svg`, `icon-192x192.png`, `icon-512x512.png`, `icon-maskable-512x512.png`, `apple-touch-icon-180x180.png`) via `scripts/generate-pwa-icons.mjs`.
+- Added Web App Manifest (`public/manifest.webmanifest`) and linked manifest, icons, and theme-color metadata in `src/index.html`.
+- Configured Angular Service Worker (`ngsw-config.json` with `navigationUrls` and immediate registration in `app.config.ts`) for offline startup and deep SPA route caching.
+- Added `PwaInstallService`, enhanced `WebCacheService` (`updateAvailable`, `reloadToApplyUpdate`, `hasActiveRegistration`), and surfaced PWA install / cache update controls in `HeaderComponent` and `SettingsPage`.
+- Added automated headless Chrome offline E2E suite (`tests/web-offline.e2e.mjs`, `npm run test:web-e2e`) verifying Service Worker precaching, IndexedDB persistence across refresh, offline boot with server stopped, offline authentication, and offline navigation.
+
 ## [0.5.0] - Phase 5: Dashboard and Settings
 
 ### Added

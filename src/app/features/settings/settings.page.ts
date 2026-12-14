@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DatabaseService } from '@core/database/database.service';
+import { PwaInstallService } from '@core/offline/pwa-install.service';
 import { WebCacheService } from '@core/offline/web-cache.service';
 import { PlatformService } from '@core/platform/platform.service';
 import {
@@ -164,6 +165,9 @@ import { FileSizePipe } from '@shared/pipes/file-size.pipe';
               <h2 class="uba-card__title">Application Information</h2>
               <p class="uba-card__subtitle">Build and offline runtime details.</p>
             </div>
+            <uba-button variant="outline" size="sm" (clicked)="checkOfflineUpdate()">
+              Check Cache Update
+            </uba-button>
           </div>
 
           <dl class="uba-settings__dl">
@@ -183,6 +187,18 @@ import { FileSizePipe } from '@shared/pipes/file-size.pipe';
               <dt>Offline Asset Cache</dt>
               <dd>{{ webCache.status() }}</dd>
             </div>
+            <div>
+              <dt>PWA Installation</dt>
+              <dd>
+                {{
+                  pwaInstall.isInstalled()
+                    ? 'Installed (Standalone)'
+                    : pwaInstall.canInstall()
+                      ? 'Installable'
+                      : 'Browser Tab'
+                }}
+              </dd>
+            </div>
           </dl>
         </section>
       </div>
@@ -199,6 +215,7 @@ export class SettingsPage implements OnInit {
   protected readonly databaseService = inject(DatabaseService);
   protected readonly platform = inject(PlatformService);
   protected readonly webCache = inject(WebCacheService);
+  protected readonly pwaInstall = inject(PwaInstallService);
 
   protected readonly appName = environment.appName;
   protected readonly appVersion = environment.appVersion;
@@ -282,6 +299,15 @@ export class SettingsPage implements OnInit {
       return null;
     }
     return 'Enter a whole number between 1 and 90 days.';
+  }
+
+  protected async checkOfflineUpdate(): Promise<void> {
+    const found = await this.webCache.checkForUpdate();
+    if (found) {
+      this.notifications.info('A newer offline app version is ready to activate.', 'Update Ready');
+    } else {
+      this.notifications.info('Offline application assets are up to date.');
+    }
   }
 
   protected goToDatabaseManagement(): void {

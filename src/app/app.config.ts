@@ -17,7 +17,8 @@ import { routes } from './app.routes';
  * - Global browser error listeners and centralized `GlobalErrorHandler`.
  * - Lazy-loaded standalone router configuration.
  * - Platform-appropriate local database adapter and persistence store.
- * - Web Service Worker offline asset caching (`ngsw-worker.js`) for production builds.
+ * - Web Service Worker offline asset caching (`ngsw-worker.js`) registered immediately
+ *   in production builds so offline startup works right after initial install.
  */
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideDatabaseLayer(),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      registrationStrategy: 'registerImmediately',
     }),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
   ],

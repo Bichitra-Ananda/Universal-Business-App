@@ -1,11 +1,13 @@
 # Database Architecture
 
-> Status: **Core contracts, Web SQLite WASM + IndexedDB adapter, initial 7-table schema, repositories, and backup/restore implemented in Phase 3.** Desktop (`electron/`, Phase 7) and Android (`android/`, Phase 8) adapters will implement the same `DatabaseAdapter` contract.
+> Status: **All three platform adapters implemented (`WebSqliteAdapter`, `ElectronSqliteAdapter`, `CapacitorSqliteAdapter`), along with the initial 7-table schema, repositories, and backup/restore.**
 
 ## Implemented Layering
 
 - **Interface Contract (`src/app/core/database/database-adapter.interface.ts`)**: `DatabaseAdapter` and `DATABASE_ADAPTER` DI token. Angular UI components never access SQLite or IndexedDB directly.
 - **Web Implementation (`src/app/core/database/adapters/web-sqlite.adapter.ts`)**: Uses `sql.js` (SQLite compiled to WebAssembly) with `PRAGMA foreign_keys = ON`, savepoint-capable nested transactions, serialized top-level transaction queue, and durable binary persistence via `IndexedDbBinaryStore` (with `MemoryBinaryStore` fallback for Node/Vitest tests).
+- **Windows Desktop Implementation (`src/app/core/database/adapters/electron-sqlite.adapter.ts` + `electron/database/sqlite-manager.ts`)**: Uses Node/Electron's built-in native `node:sqlite` (`DatabaseSync`) behind origin-validated IPC handlers, storing `<appData>/Universal Business App/data/databases/<name>.sqlite` outside Chromium's `userData` cache folder.
+- **Android Implementation (`src/app/core/database/adapters/capacitor-sqlite.adapter.ts`)**: Uses `@capacitor-community/sqlite` and `@capacitor/filesystem` in Android private internal app storage.
 - **Migrations (`src/app/core/database/migrations/`)**: `MigrationRunnerService` executes `INITIAL_CORE_MIGRATIONS` plus any future module migrations provided via the `DATABASE_MIGRATIONS` multi-provider token inside transactions, recording SHA-256 SQL checksums in `database_migrations`.
 - **Lifecycle & Maintenance (`src/app/core/database/database.service.ts`)**: Provides `checkDatabaseExists`, `createDatabase`, `openDatabase`, `initializeDatabase`, `closeDatabase`, `validateDatabase`, `checkIntegrity` (`PRAGMA integrity_check` + `PRAGMA foreign_key_check`), `backupDatabase` (SHA-256 checksummed JSON envelope), `restoreDatabase`, `exportDatabase`, and `importDatabase`.
 

@@ -2,6 +2,15 @@
 
 All notable changes to **Universal Business App** are documented in this file.
 
+## [0.9.0] - Phase 9: Final Quality Assurance
+
+### Added & Verified
+
+- Completed full codebase security and layering audit (zero `localStorage`/`sessionStorage`, zero `any` in production code, zero direct SQLite access in UI layers).
+- Hardened `electron/ipc/register-ipc.ts` with runtime payload object/type/size validation on all IPC handlers and cleaned error output in `electron/database/sqlite-manager.ts`.
+- Expanded upgrade & offline backup tests: verified user/profile/settings preservation across v1 → v2 migrations (`database-integration.spec.ts`) and real offline backup download + restore in headless Chrome (`tests/web-offline.e2e.mjs`).
+- Reviewed and finalized all project documentation (`README.md`, `docs/DATABASE.md`, `docs/TESTING.md`, `docs/PRODUCTION_READINESS.md`).
+
 ## [0.8.0] - Phase 8: Android (Capacitor)
 
 ### Added

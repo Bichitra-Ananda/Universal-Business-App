@@ -191,6 +191,26 @@ async function main() {
     await page.getByRole('button', { name: 'Verify Integrity' }).click();
     await page.getByText('Integrity OK').waitFor({ timeout: 10000 });
 
+    console.log('8. Verifying offline backup download & restore');
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Create Backup' }).click();
+    const download = await downloadPromise;
+    const backupFilePath = join(userDataDir, download.suggestedFilename());
+    await download.saveAs(backupFilePath);
+
+    // Toggle theme to light, then restore backup to verify dark theme returns
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await page.waitForFunction(
+      () => document.documentElement.getAttribute('data-theme') === 'light',
+    );
+
+    const restoreInput = page.locator('input[accept=".json,application/json"]');
+    await restoreInput.setInputFiles(backupFilePath);
+    await page.getByRole('button', { name: 'Restore Backup' }).click();
+    await page.waitForFunction(
+      () => document.documentElement.getAttribute('data-theme') === 'dark',
+    );
+
     assert.deepEqual(errors, [], `Unexpected browser errors: ${errors.join('; ')}`);
     console.log('ALL REAL CHROME OFFLINE PWA CHECKS PASSED!');
   } catch (err) {

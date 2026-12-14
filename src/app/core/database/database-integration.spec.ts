@@ -174,6 +174,14 @@ describe('Offline SQLite Database & Repositories Integration', () => {
   it('applies additive module migrations without deleting existing data', async () => {
     await dbService.createDatabase('upgrade_db');
     await settingsRepo.setValue('keep_me', 'yes');
+    await usersRepo.createUserWithProfile({
+      id: 'usr-upgrade',
+      profileId: 'prf-upgrade',
+      userId: 'upgrade_owner',
+      passwordHash: '$argon2id$placeholder',
+      passwordAlgo: 'argon2id',
+      displayName: 'Upgrade Owner',
+    });
     const binaryBeforeUpgrade = await dbService.exportDatabase();
     await dbService.closeDatabase();
 
@@ -185,5 +193,9 @@ describe('Offline SQLite Database & Repositories Integration', () => {
     expect(upgraded.schemaVersion).toBe(2);
     expect(upgraded.appliedMigrations).toBe(2);
     await expect(settingsRepo.getValue('keep_me')).resolves.toBe('yes');
+    const survivingUser = await usersRepo.findByUserId('upgrade_owner');
+    expect(survivingUser?.id).toBe('usr-upgrade');
+    const survivingProfile = await usersRepo.getProfileByUserPk('usr-upgrade');
+    expect(survivingProfile?.display_name).toBe('Upgrade Owner');
   });
 });

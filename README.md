@@ -44,6 +44,7 @@ npm run typecheck      # Run strict TypeScript typechecking (Angular + Electron)
 - [Security](./docs/SECURITY.md) — Local authentication, hashing, IPC isolation, and device threat model
 - [Offline Strategy](./docs/OFFLINE.md) — Offline assets, data, storage, and authentication design
 - [Installation](./docs/INSTALLATION.md) — Environment prerequisites and local setup
-- [Testing](./docs/TESTING.md) — Unit, integration, and platform verification plan
+- [Testing](./docs/TESTING.md) — Unit, integration, E2E, and platform verification summary
+- [Production Readiness](./docs/PRODUCTION_READINESS.md) — Phase 9 QA checklist and platform status
 - [Development Guide](./docs/DEVELOPMENT_GUIDE.md) — Coding standards, JSDoc rules, and adding future modules
 - [Changelog](./CHANGELOG.md) — Version and phase history
